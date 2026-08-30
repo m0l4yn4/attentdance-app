@@ -1,0 +1,141 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  # Backend Tests
+  backend-test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: attendance_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: backend/package-lock.json
+    
+    - name: Install Backend Dependencies
+      working-directory: ./backend
+      run: npm ci
+    
+    - name: Setup Environment Variables
+      working-directory: ./backend
+      run: |
+        echo "DATABASE_URL=postgresql://test:test@localhost:5432/attendance_test" >> .env
+        echo "JWT_SECRET=test_secret_key_for_ci_cd_minimum_32_characters" >> .env
+        echo "QR_SECRET=test_qr_secret_key_for_ci_cd_minimum_32_characters" >> .env
+        echo "NODE_ENV=test" >> .env
+    
+    - name: Run Database Migrations
+      working-directory: ./backend
+      run: npx prisma migrate deploy
+    
+    - name: Run Backend Tests
+      working-directory: ./backend
+      run: npm test -- --passWithNoTests
+    
+    - name: Generate Coverage Report
+      working-directory: ./backend
+      run: npm run test:coverage -- --passWithNoTests
+      continue-on-error: true
+
+  # Frontend Tests
+  frontend-test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+    
+    - name: Install Frontend Dependencies
+      working-directory: ./frontend
+      run: npm ci
+    
+    - name: Setup Environment Variables
+      working-directory: ./frontend
+      run: |
+        echo "VITE_API_URL=http://localhost:4000" >> .env
+    
+    - name: Run Frontend Tests
+      working-directory: ./frontend
+      run: npm test -- --passWithNoTests
+    
+    - name: Generate Coverage Report
+      working-directory: ./frontend
+      run: npm run test:coverage -- --passWithNoTests
+      continue-on-error: true
+
+  # Build Frontend
+  build-frontend:
+    runs-on: ubuntu-latest
+    needs: [frontend-test]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+    
+    - name: Install Dependencies
+      working-directory: ./frontend
+      run: npm ci
+    
+    - name: Build Frontend
+      working-directory: ./frontend
+      run: npm run build
+    
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: frontend-build
+        path: frontend/dist
+        retention-days: 7
+
+  # Security Audit
+  security-audit:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Run npm audit (backend)
+      working-directory: ./backend
+      run: npm audit --audit-level=moderate
+      continue-on-error: true
+    
+    - name: Run npm audit (frontend)
+      working-directory: ./frontend
+      run: npm audit --audit-level=moderate
+      continue-on-error: true

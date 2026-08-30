@@ -1,0 +1,10 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>Attendance</title>
+  <g stroke="#0F172A" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 89V46H89"/>
+    <path d="M167 46H210V89"/>
+    <path d="M46 167V210H89"/>
+    <path d="M210 167V210H167"/>
+  </g>
+  <path d="M72 132L106 166L184 88" stroke="#0E7A6D" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

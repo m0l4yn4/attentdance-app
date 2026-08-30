@@ -1,0 +1,281 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Room {
+  id              String           @id @default(cuid())
+  code            String           @unique
+  name            String
+  adminName       String?
+  adminPass       String
+  isDemo          Boolean          @default(false)
+  failedAttempts  Int              @default(0)
+  lockoutUntil    DateTime?
+  createdAt       DateTime         @default(now())
+  headAttendance  HeadAttendance[]
+  holidays        Holiday[]
+  members         Member[]
+  notifications   Notification[]
+  pushSubscriptions PushSubscription[]
+  qrTokens        QRToken[]
+  events          Event[]
+  scannerSessions ScannerSession[]
+}
+
+model Member {
+  id             String             @id @default(cuid())
+  studentId      String
+  name           String
+  password       String?
+  color          String             @default("#4f8ef7")
+  phone          String?
+  email          String?
+  googleId       String?
+  authProvider   String             @default("google")
+  lastActiveAt   DateTime?
+  note           String?
+  avatar         String?
+  status         String             @default("pending")
+  isAdmin        Boolean            @default(false)
+  roomId         String
+  failedAttempts Int                @default(0)
+  lockoutUntil   DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  absenceReports AbsenceReport[]
+  attendance     AttendanceRecord[]
+  notifications  Notification[]
+  pushSubscriptions PushSubscription[]
+  eventAttendances EventAttendance[]
+  eventParticipants EventParticipant[]
+  room           Room               @relation(fields: [roomId], references: [id])
+  createdScannerSessions ScannerSession[] @relation("ScannerAdmin")
+  receivedScannerSessions ScannerSession[] @relation("ScannerMember")
+
+  @@unique([studentId, roomId])
+  @@unique([googleId, roomId])
+  @@index([roomId])
+  @@index([email])
+}
+
+model AttendanceRecord {
+  id               String         @id @default(cuid())
+  memberId         String
+  date             String
+  session          String
+  status           String
+  scanTime         String?
+  createdAt        DateTime       @default(now())
+  markedBy         String?
+  scannerSessionId String?
+  absenceReport    AbsenceReport?
+  member           Member         @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  scannerSession   ScannerSession? @relation(fields: [scannerSessionId], references: [id], onDelete: SetNull)
+
+  @@unique([memberId, date, session])
+  @@index([date])
+  @@index([memberId, date])
+}
+
+model AbsenceReport {
+  id           String            @id @default(cuid())
+  memberId     String
+  attendanceId String?           @unique
+  date         String
+  session      String
+  reason       String
+  imagePath    String?
+  status       String            @default("pending")
+  adminNote    String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  attendance   AttendanceRecord? @relation(fields: [attendanceId], references: [id])
+  member       Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([date])
+  @@index([status])
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  roomId    String?
+  date      String
+  name      String?
+  isGlobal  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  room      Room?    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, date])
+  @@index([date])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  actorRole String
+  actorId   String?
+  actorName String?
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+model QRToken {
+  id        String   @id @default(cuid())
+  roomId    String
+  session   String
+  date      String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id])
+
+  @@unique([roomId, session, date])
+}
+
+model HeadAttendance {
+  id        String   @id @default(cuid())
+  roomId    String
+  name      String
+  date      String
+  session   String
+  createdAt DateTime @default(now())
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, date, session])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  role      String   // 'admin' or 'member'
+  userId    String   // roomId or memberId
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id            String    @id @default(cuid())
+  roomId        String
+  memberId      String?
+  recipientRole String
+  type          String
+  title         String
+  message       String
+  link          String?
+  readAt        DateTime?
+  createdAt     DateTime  @default(now())
+  member        Member?   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  room          Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, recipientRole, readAt])
+  @@index([memberId, readAt])
+  @@index([createdAt])
+}
+
+model PushSubscription {
+  id            String   @id @default(cuid())
+  roomId        String
+  memberId      String?
+  recipientRole String
+  endpoint      String   @unique
+  p256dh        String
+  auth          String
+  userAgent     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  member        Member?  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  room          Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, recipientRole])
+  @@index([memberId])
+}
+
+model Event {
+  id           String             @id @default(cuid())
+  roomId       String
+  title        String
+  description  String?
+  organizer    String?
+  location     String?
+  coverImage   String?
+  dates        String[]
+  startTime    String
+  endTime      String
+  lateMinutes  Int                @default(15)
+  status       String             @default("active")
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  room         Room               @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  participants EventParticipant[]
+  attendances  EventAttendance[]
+
+  @@index([roomId])
+  @@index([status])
+}
+
+model EventParticipant {
+  id        String   @id @default(cuid())
+  eventId   String
+  memberId  String
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, memberId])
+  @@index([eventId])
+  @@index([memberId])
+}
+
+model EventAttendance {
+  id        String   @id @default(cuid())
+  eventId   String
+  memberId  String
+  date      String
+  scanTime  String?
+  status    String   @default("present")
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, memberId, date])
+  @@index([eventId])
+  @@index([memberId])
+  @@index([date])
+}
+
+// Temporary Scanner Permission Session
+// Allows Admin to grant a Member temporary QR Scanner access for a time window
+model ScannerSession {
+  id          String    @id @default(cuid())
+  roomId      String
+  adminId     String    // memberId of the Admin who created the session
+  memberId    String    // memberId of the Member who received scanner permission
+  startTime   DateTime
+  endTime     DateTime
+  // PENDING | ACCEPTED | ACTIVE | REJECTED | CANCELLED | EXPIRED
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  acceptedAt  DateTime?
+  cancelledAt DateTime?
+  expiredAt   DateTime?
+
+  room            Room               @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  admin           Member             @relation("ScannerAdmin", fields: [adminId], references: [id], onDelete: Cascade)
+  member          Member             @relation("ScannerMember", fields: [memberId], references: [id], onDelete: Cascade)
+  attendanceScans AttendanceRecord[]
+
+  @@index([roomId, status])
+  @@index([memberId, status])
+  @@index([adminId])
+  @@index([startTime, endTime])
+}

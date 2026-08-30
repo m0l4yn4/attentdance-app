@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "gridgeist": {
+      "source": "ohmiler/gridgeist",
+      "sourceType": "github",
+      "skillPath": "skills/gridgeist/SKILL.md",
+      "computedHash": "bf994aa3af5022b6a3a58a5d8500406bb282379f6d0e7d706c0410e0e445bb32"
+    }
+  }
+}

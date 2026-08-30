@@ -1,0 +1,16 @@
+{
+  "name": "attendance-app-root",
+  "version": "1.0.0",
+  "description": "Root configuration for Attendance App",
+  "private": true,
+  "scripts": {
+    "install-all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "clean": "rimraf **/dist backend/logs/*.log logs/*.log frontend/node_modules/.vite",
+    "clean:deep": "rimraf **/node_modules **/dist backend/logs/*.log logs/*.log"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "rimraf": "^5.0.5"
+  }
+}
