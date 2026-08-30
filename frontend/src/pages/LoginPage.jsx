@@ -14,7 +14,7 @@ import {
   LuZap,
   LuUserCheck,
   LuUsers,
-  LuCheckCircle2
+  LuCircleCheck
 } from 'react-icons/lu'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -217,7 +217,7 @@ export default function LoginPage({ fixedRole = 'member' }) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 12, fontWeight: 700, color: 'var(--secondary-text)' }}>
-              <LuCheckCircle2 size={16} style={{ color: 'var(--accent-green)' }} />
+              <LuCircleCheck size={16} style={{ color: 'var(--accent-green)' }} />
               <span>รองรับทั้งนักเรียน ผู้ดูแลห้อง และ Super Admin</span>
             </div>
           </div>
