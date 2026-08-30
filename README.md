@@ -1,32 +1,32 @@
-# ระบบเช็คชื่อ — Full Stack Attendance System 17/03/2026 09:54AM
+# ລະບົບກວດຊື່ — Full Stack Attendance System 17/03/2026 09:54AM
 
-ระบบเช็คชื่อออนไลน์ที่ครบถ้วนด้วยเทคโนโลยี QR Code สำหรับโรงเรียน มหาวิทยาลัย และองค์กร
+ລະບົບກວດຊື່ອອນລາຍທີ່ຄົບຖ້ວນດ້ວຍເຕັກໂນໂລຊີ QR Code ສຳລັບໂຮງຮຽນ, ມະຫາວິທະຍາໄລ ແລະ ອົງກອນ
 
-## 📚 เอกสารประกอบ
+## 📚 ເອກະສານປະກອບ
 
-- **[คู่มือการใช้งาน (User Guide)](docs/USER_GUIDE.md)** - สำหรับผู้ใช้งานทั่วไป
-- **[คู่มือการติดตั้ง (Deployment Guide)](docs/DEPLOYMENT.md)** - สำหรับการติดตั้งและ Deploy
-- **[เอกสาร API (API Documentation)](docs/API.md)** - รายละเอียด API ทั้งหมด
-- **[คู่มือนักพัฒนา (Developer Guide)](docs/DEVELOPER.md)** - สำหรับนักพัฒนา
+- **[ຄູ່ມືການນຳໃຊ້ (User Guide)](docs/USER_GUIDE.md)** - ສຳລັບຜູ້ໃຊ້ງານທົ່ວໄປ
+- **[ຄູ່ມືການຕິດຕັ້ງ (Deployment Guide)](docs/DEPLOYMENT.md)** - ສຳລັບການຕິດຕັ້ງ ແລະ Deploy
+- **[ເອກະສານ API (API Documentation)](docs/API.md)** - ລາຍລະອຽດ API ທັງໝົດ
+- **[ຄູ່ມືນັກພັດທະນາ (Developer Guide)](docs/DEVELOPER.md)** - ສຳລັບນັກພັດທະນາ
 
-## ✨ ฟีเจอร์หลัก
+## ✨ ຟີເຈີຫຼັກ
 
-### สำหรับ Admin
-- 📊 Dashboard แสดงสถิติการเช็คชื่อแบบ Real-time
-- 👥 จัดการสมาชิก (เพิ่ม/แก้ไข/ลบ/อนุมัติ)
-- 📱 สร้าง QR Code สำหรับการเช็คชื่อ
-- 📋 ดูประวัติการเช็คชื่อรายวัน/รายสัปดาห์/รายเดือน
-- 🏖️ จัดการวันหยุด
-- 📝 อนุมัติการแจ้งขาดเรียน/งาน
-- 📤 Export ข้อมูลเป็น Excel
-- 🔔 ระบบแจ้งเตือนและ Push Notifications
+### ສຳລັບ Admin
+- 📊 Dashboard ສະແດງສະຖິຕິການກວດຊື່ແບບ Real-time
+- 👥 ຈັດການສະມາຊິກ (ເພີ່ມ/ແກ້ໄຂ/ລຶບ/ອະນຸມັດ)
+- 📱 ສ້າງ QR Code ສຳລັບການກວດຊື່
+- 📋 ເບິ່ງປະຫວັດການກວດຊື່ລາຍວັນ/ລາຍອາທິດ/ລາຍເດືອນ
+- 🏖️ ຈັດການວັນພັກ
+- 📝 ອະນຸມັດການແຈ້ງຂາດຮຽນ/ວຽກ
+- 📤 Export ຂໍ້ມູນເປັນ Excel
+- 🔔 ລະບົບແຈ້ງເຕືອນ ແລະ Push Notifications
 
-### สำหรับ Member
-- 📱 สแกน QR Code เพื่อเช็คชื่อ
-- 📋 ดูประวัติการเช็คชื่อของตนเอง
-- 📝 แจ้งขาดเรียน/งานพร้อมแนบหลักฐาน
-- 👥 ดูรายชื่อเพื่อนร่วมห้อง
-- 🔔 รับการแจ้งเตือน
+### ສຳລັບ Member
+- 📱 ສະແກນ QR Code ເພື່ອກວດຊື່
+- 📋 ເບິ່ງປະຫວັດການກວດຊື່ຂອງຕົນເອງ
+- 📝 ແຈ້ງຂາດຮຽນ/ວຽກພ້ອມແນບຫຼັກຖານ
+- 👥 ເບິ່ງລາຍຊື່ເພື່ອນຮ່ວມຫ້ອງ
+- 🔔 ຮັບການແຈ້ງເຕືອນ
 
 ## 🛠️ Tech Stack
 
@@ -35,7 +35,7 @@
 - TailwindCSS
 - React Router
 - Axios
-- Recharts (กราฟ)
+- Recharts (ກຣາຟ)
 - jsQR + qrcode (QR Code)
 
 **Backend:**
@@ -54,14 +54,14 @@
 - Rate Limiting
 - CORS Protection
 
-## 📦 การติดตั้ง
+## 📦 ການຕິດຕັ້ງ
 
-### ข้อกำหนดเบื้องต้น
+### ຂໍ້ກຳນົດເບື້ອງຕົ້ນ
 - Node.js v18+
 - npm v9+
-- PostgreSQL v14+ (สำหรับ Production)
+- PostgreSQL v14+ (ສຳລັບ Production)
 
-### การติดตั้งในเครื่อง (Local Development)
+### ການຕິດຕັ້ງໃນເຄື່ອງ (Local Development)
 
 #### 1. Clone Repository
 ```bash
@@ -69,32 +69,32 @@ git clone <your-repository-url>
 cd attendance-app
 ```
 
-#### 2. ติดตั้ง Backend
+#### 2. ຕິດຕັ້ງ Backend
 ```bash
 cd backend
 npm install
 cp .env.example .env
-# แก้ไข .env ตั้งค่า DATABASE_URL, JWT_SECRET, QR_SECRET
+# ແກ້ໄຂ .env ເພື່ອຕັ້ງຄ່າ DATABASE_URL, JWT_SECRET, QR_SECRET
 npx prisma migrate dev
 npm run dev
 ```
 
-#### 3. ติดตั้ง Frontend
+#### 3. ຕິດຕັ້ງ Frontend
 ```bash
 cd frontend
 npm install
 cp .env.example .env
-# แก้ไข .env ตั้งค่า VITE_API_URL
+# ແກ້ໄຂ .env ເພື່ອຕັ້ງຄ່າ VITE_API_URL
 npm run dev
 ```
 
-#### 4. เข้าใช้งาน
+#### 4. ເຂົ້າໃຊ້ງານ
 - Backend: http://localhost:4000
 - Frontend: http://localhost:5173
 
-**ดูรายละเอียดเพิ่มเติมใน [Deployment Guide](docs/DEPLOYMENT.md)**
+**ເບິ່ງລາຍລະອຽດເພີ່ມເຕີມໃນ [Deployment Guide](docs/DEPLOYMENT.md)**
 
-## 🏗️ โครงสร้างโปรเจกต์
+## 🏗️ ໂຄງສ້າງໂຄງການ
 
 ```
 attendance-app/
@@ -159,61 +159,61 @@ attendance-app/
 ## 🔐 Security Features
 
 - **JWT Authentication**: Access token (15 min) + Refresh token (7 days)
-- **Password Hashing**: bcryptjs สำหรับเข้ารหัสรหัสผ่าน
-- **Rate Limiting**: ป้องกันการโจมตีด้วยการจำกัด request
-- **Account Lockout**: ล็อกบัญชีชั่วคราวเมื่อกรอกรหัสผ่านผิด 5 ครั้ง
-- **CORS Protection**: ควบคุม cross-origin requests
-- **Security Headers**: Helmet สำหรับ security headers
-- **Input Validation**: ตรวจสอบข้อมูล input ทุกครั้ง
+- **Password Hashing**: bcryptjs ສຳລັບເຂົ້າລະຫັດລະຫັດຜ່ານ
+- **Rate Limiting**: ປ້ອງກັນການໂຈມຕີດ້ວຍການຈຳກັດ request
+- **Account Lockout**: ລັອກບັນຊີຊົ່ວຄາວເມື່ອກອກລະຫັດຜ່ານຜິດ 5 ຄັ້ງ
+- **CORS Protection**: ຄວບຄຸມ cross-origin requests
+- **Security Headers**: Helmet ສຳລັບ security headers
+- **Input Validation**: ກວດສອບຂໍ້ມູນ input ທຸກຄັ້ງ
 
 ## 🚀 Deployment
 
 ### VPS (Ubuntu/Debian)
-ดูรายละเอียดใน [Deployment Guide - VPS Section](docs/DEPLOYMENT.md#option-1-deploy-บน-vps-virtual-private-server)
+ເບິ່ງລາຍລະອຽດໃນ [Deployment Guide - VPS Section](docs/DEPLOYMENT.md#option-1-deploy-บน-vps-virtual-private-server)
 
 ### Cloud Platforms
 - **Backend**: Railway, Render, Heroku
 - **Frontend**: Vercel, Netlify
 
-ดูรายละเอียดใน [Deployment Guide - Cloud Section](docs/DEPLOYMENT.md#option-2-deploy-บน-cloud-platforms)
+ເບິ່ງລາຍລະອຽດໃນ [Deployment Guide - Cloud Section](docs/DEPLOYMENT.md#option-2-deploy-บน-cloud-platforms)
 
 ### Docker
-ดูรายละเอียดใน [Deployment Guide - Docker Section](docs/DEPLOYMENT.md#option-3-deploy-บน-docker)
+ເບິ່ງລາຍລະອຽດໃນ [Deployment Guide - Docker Section](docs/DEPLOYMENT.md#option-3-deploy-บน-docker)
 
 ## 📊 Database Schema
 
-ระบบใช้ Prisma ORM กับ PostgreSQL:
+ລະບົບໃຊ້ Prisma ORM ກັບ PostgreSQL:
 
 **Core Models:**
-- `Room` - ข้อมูลห้อง/หน่วยงาน
-- `Member` - ข้อมูลสมาชิก
-- `AttendanceRecord` - บันทึกการเช็คชื่อ
-- `AbsenceReport` - รายงานการขาด
-- `Holiday` - วันหยุด
-- `Notification` - การแจ้งเตือน
-- `QRToken` - Token สำหรับ QR Code
+- `Room` - ຂໍ້ມູນຫ້ອງ/ໜ່ວຍງານ
+- `Member` - ຂໍ້ມູນສະມາຊິກ
+- `AttendanceRecord` - ບັນທຶກການກວດຊື່
+- `AbsenceReport` - ລາຍງານການຂາດ
+- `Holiday` - ວັນພັກ
+- `Notification` - ການແຈ້ງເຕືອນ
+- `QRToken` - Token ສຳລັບ QR Code
 
-ดูรายละเอียดใน [Developer Guide - Database Schema](docs/DEVELOPER.md#database-schema)
+ເບິ່ງລາຍລະອຽດໃນ [Developer Guide - Database Schema](docs/DEVELOPER.md#database-schema)
 
 ## 🔧 API Documentation
 
-API ทั้งหมดใช้ JWT Authentication และมีรูปแบบ response มาตรฐาน
+API ທັງໝົດໃຊ້ JWT Authentication ແລະມີຮູບແບບ response ມາດຕະຖານ
 
 **Base URL:**
 - Development: `http://localhost:4000/api`
 - Production: `https://your-api-domain.com/api`
 
 **Main Endpoints:**
-- `POST /auth/admin-login` - เข้าสู่ระบบ Admin
-- `POST /auth/member-login` - เข้าสู่ระบบ Member
-- `GET /members` - ดูรายชื่อสมาชิก
-- `POST /attendance/scan` - สแกน QR Code
-- `POST /qr/generate` - สร้าง QR Code
-- `POST /absence/report` - แจ้งขาดเรียน
+- `POST /auth/admin-login` - ເຂົ້າສູ່ລະບົບ Admin
+- `POST /auth/member-login` - ເຂົ້າສູ່ລະບົບ Member
+- `GET /members` - ເບິ່ງລາຍຊື່ສະມາຊິກ
+- `POST /attendance/scan` - ສະແກນ QR Code
+- `POST /qr/generate` - ສ້າງ QR Code
+- `POST /absence/report` - ແຈ້ງຂາດຮຽນ
 
-ดูรายละเอียดทั้งหมดใน [API Documentation](docs/API.md)
+ເບິ່ງລາຍລະອຽດທັງໝົດໃນ [API Documentation](docs/API.md)
 
-## 🧪 การทดสอบ
+## 🧪 ການທົດສອບ
 
 ### Automated Testing
 
@@ -259,33 +259,33 @@ npx prisma migrate dev --name migration_name
 
 ### CI/CD Pipeline
 
-ระบบมี GitHub Actions CI/CD pipeline ที่:
-- ✅ Run automated tests เมื่อ push หรือ pull request
+ລະບົບມີ GitHub Actions CI/CD pipeline ທີ່:
+- ✅ Run automated tests ເມື່ອ push ຫຼື pull request
 - ✅ Build frontend application
 - ✅ Run security audit
-- ✅ Deploy ไป production (เมื่อ push ไป main branch)
+- ✅ Deploy ໄປ production (ເມື່ອ push ໄປ main branch)
 
-ดูรายละเอียดใน [Developer Guide - CI/CD Section](docs/DEVELOPER.md#cicd-pipeline)
+ເບິ່ງລາຍລະອຽດໃນ [Developer Guide - CI/CD Section](docs/DEVELOPER.md#cicd-pipeline)
 
-## 🤝 การมีส่วนร่วม (Contributing)
+## 🤝 ການມີສ່ວນຮ່ວມ (Contributing)
 
 1. Fork repository
-2. สร้าง branch ใหม่ (`git checkout -b feature/amazing-feature`)
+2. ສ້າງ branch ໃໝ່ (`git checkout -b feature/amazing-feature`)
 3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push ไปยัง branch (`git push origin feature/amazing-feature`)
-5. เปิด Pull Request
+4. Push ໄປຍັງ branch (`git push origin feature/amazing-feature`)
+5. ເປີດ Pull Request
 
-ดูรายละเอียดใน [Developer Guide - Contributing](docs/DEVELOPER.md#contributing)
+ເບິ່ງລາຍລະອຽດໃນ [Developer Guide - Contributing](docs/DEVELOPER.md#contributing)
 
 ## 📝 License
 
-โปรเจกต์นี้เป็น open-source สามารถใช้งานได้ฟรี
+ໂຄງການນີ້ເປັນ open-source ສາມາດໃຊ້ງານໄດ້ຟຣີ
 
-## 📞 การติดต่อ
+## 📞 ການຕິດຕໍ່
 
-หากมีข้อสงสัยหรือต้องการสนับสนุน:
-- เปิด Issue บน GitHub
-- ติดต่อทีมพัฒนา
+ຫາກມີຂໍ້ສົງໄສ ຫຼື ຕ້ອງການການສະໜັບສະໜູນ:
+- ເປີດ Issue ໃນ GitHub
+- ຕິດຕໍ່ທີມພັດທະນາ
 
 ## 🙏 Acknowledgments
 
@@ -296,5 +296,5 @@ npx prisma migrate dev --name migration_name
 
 ---
 
-**เวอร์ชัน**: 1.0.0  
-**อัปเดตล่าสุด**: สิงหาคม 2026
+**ເວີຊັນ**: 1.0.0  
+**ອັບເດດຫຼ້າສຸດ**: ສິງຫາ 2026
