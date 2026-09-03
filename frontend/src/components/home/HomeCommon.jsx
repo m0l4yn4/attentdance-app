@@ -1,11 +1,11 @@
 import React from 'react'
 
 export const SM = {
-  present: ['Present', 'var(--accent-green)', 'var(--green-a10)'],
-  late: ['Late', 'var(--accent-amber)', 'var(--amber-a12)'],
-  absent: ['Absent', 'var(--accent-rose)', 'var(--rose-a10)'],
-  excused: ['Excused', 'var(--accent-cyan)', 'var(--cyan-a10)'],
-  none: ['Not checked', 'var(--text-muted)', 'rgba(168,183,202,.18)'],
+  present: ['ມາ', 'var(--accent-green)', 'var(--green-a10)'],
+  late: ['ມາຊ້າ', 'var(--accent-amber)', 'var(--amber-a12)'],
+  absent: ['ຂາດ', 'var(--accent-rose)', 'var(--rose-a10)'],
+  excused: ['ລາ', 'var(--accent-cyan)', 'var(--cyan-a10)'],
+  none: ['ຍັງບໍ່ເຊັກ', 'var(--text-muted)', 'rgba(168,183,202,.18)'],
 }
 
 export function Badge({ s }) {

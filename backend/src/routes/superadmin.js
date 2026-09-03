@@ -52,6 +52,45 @@ router.post('/login', async (req, res) => {
   res.json({ token, role: 'superadmin' })
 })
 
+// Super Admin notifications are separate from room-admin notifications.
+// Each alert retains its source room so the inbox can supply useful context.
+router.get('/notifications', [verifyToken, requireSuperAdmin], async (req, res) => {
+  const take = Math.min(parseInt(req.query.limit || '30', 10) || 30, 50)
+  const [items, unreadCount] = await Promise.all([
+    prisma.notification.findMany({
+      where: { recipientRole: 'superadmin' },
+      orderBy: { createdAt: 'desc' },
+      take,
+      include: { room: { select: { name: true, code: true } } }
+    }),
+    prisma.notification.count({ where: { recipientRole: 'superadmin', readAt: null } })
+  ])
+
+  res.json({ items, unreadCount })
+})
+
+router.patch('/notifications/read-all', [verifyToken, requireSuperAdmin], async (_req, res) => {
+  const result = await prisma.notification.updateMany({
+    where: { recipientRole: 'superadmin', readAt: null },
+    data: { readAt: new Date() }
+  })
+  res.json({ ok: true, count: result.count })
+})
+
+router.patch('/notifications/:id/read', [verifyToken, requireSuperAdmin], async (req, res) => {
+  const existing = await prisma.notification.findFirst({
+    where: { id: req.params.id, recipientRole: 'superadmin' },
+    select: { id: true }
+  })
+  if (!existing) return res.status(404).json({ error: 'Notification not found' })
+
+  const item = await prisma.notification.update({
+    where: { id: existing.id },
+    data: { readAt: new Date() }
+  })
+  res.json(item)
+})
+
 // Helper to compute logical status of a scanner session for Super Admin monitoring
 function resolveScannerStatus(session, now = new Date()) {
   if (!session) return null

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LuBell, LuCheckCheck } from 'react-icons/lu'
+import { Bell, CalendarRange, CheckCheck, ChevronRight } from 'lucide-react'
 import api from '../api/client'
 
 function timeAgo(value) {
@@ -59,7 +59,7 @@ export default function NotificationBell() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const markRead = async item => {
+  const openNotification = async item => {
     if (!item.readAt) {
       setItems(p => p.map(n => n.id === item.id ? { ...n, readAt: new Date().toISOString() } : n))
       setUnread(p => Math.max(0, p - 1))
@@ -105,7 +105,7 @@ export default function NotificationBell() {
           transition: 'all .2s'
         }}
       >
-        <LuBell size={17} />
+        <Bell size={17} />
         {unread > 0 && (
           <span style={{
             position: 'absolute',
@@ -173,18 +173,22 @@ export default function NotificationBell() {
                 cursor: unread ? 'pointer' : 'default'
               }}
             >
-              <LuCheckCheck size={16} />
+              <CheckCheck size={16} />
             </button>
           </div>
 
           <div style={{ maxHeight: 396, overflowY: 'auto' }}>
             {items.length === 0 ? (
               <div style={{ padding: 24, color: 'var(--text-muted)', fontSize: 13, textAlign: 'center' }}>ບໍ່ມີແຈ້ງເຕືອນ</div>
-            ) : items.map(item => (
+            ) : items.map(item => {
+              const isEventNotification = item.type === 'event' || item.link?.startsWith('/events/')
+
+              return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => markRead(item)}
+                onClick={() => openNotification(item)}
+                aria-label={isEventNotification ? `${item.title}: ເບິ່ງລາຍລະອຽດກິດຈະກຳ` : item.title}
                 style={{
                   width: '100%',
                   display: 'block',
@@ -204,8 +208,24 @@ export default function NotificationBell() {
                   <span style={{ fontSize: 10, color: 'var(--text-muted)', flexShrink: 0 }}>{timeAgo(item.createdAt)}</span>
                 </div>
                 <div style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--secondary-text)' }}>{item.message}</div>
+                {isEventNotification && (
+                  <span style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    marginTop: 8,
+                    color: 'var(--primary)',
+                    fontSize: 11,
+                    fontWeight: 800
+                  }}>
+                    <CalendarRange size={13} aria-hidden="true" />
+                    ເບິ່ງລາຍລະອຽດກິດຈະກຳ
+                    <ChevronRight size={14} aria-hidden="true" />
+                  </span>
+                )}
               </button>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}

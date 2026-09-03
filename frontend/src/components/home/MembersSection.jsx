@@ -1,5 +1,5 @@
 import React from 'react'
-import { LuUsers, LuPencil, LuTrash2, LuFileText } from 'react-icons/lu'
+import { Users, Pencil, Trash2, FileText } from 'lucide-react'
 import { Reveal } from '../Reveal'
 import LoadingSpinner from '../LoadingSpinner'
 import { SH, SEC, W, card } from './HomeCommon'
@@ -17,7 +17,7 @@ export default function MembersSection({
       <div style={W}>
         <Reveal>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:28}}>
-            <SH icon={<LuUsers />} title={`ລາຍຊື່ສະມາຊິກ (${members.length})`}/>
+            <SH icon={<Users size={20} />} title={`ລາຍຊື່ສະມາຊິກ (${members.length})`}/>
             <button onClick={()=>setShowAdd(true)} style={{padding:'9px 18px',borderRadius:12,fontSize:13,fontWeight:700,background:'var(--primary)',color:'var(--text-on-primary)',border:'none',cursor:'pointer',boxShadow:'var(--shadow-action)',fontFamily:'inherit'}}>+ ເພີ່ມສະມາຊິກ</button>
           </div>
         </Reveal>
@@ -50,8 +50,8 @@ export default function MembersSection({
                     </td>
                     <td style={{padding:14,textAlign:'right'}}>
                       <div style={{display:'flex',gap:6,justifyContent:'flex-end'}}>
-                        <button onClick={()=>setEditTarget(m)} style={{width:32,height:32,borderRadius:8,background:'var(--surface-2)',color:'var(--secondary-text)',border:'1px solid var(--border-soft)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}} title="ແກ້ໄຂ"><LuPencil size={16}/></button>
-                        {!m.isAdmin && <button onClick={()=>setDeleteTarget(m)} style={{width:32,height:32,borderRadius:8,background:'var(--rose-a10)',color:'var(--accent-rose)',border:'1px solid var(--rose-a20)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}} title="ລຶບ"><LuTrash2 size={16}/></button>}
+                        <button onClick={()=>setEditTarget(m)} style={{width:32,height:32,borderRadius:8,background:'var(--surface-2)',color:'var(--secondary-text)',border:'1px solid var(--border-soft)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}} title="ແກ້ໄຂ"><Pencil size={16}/></button>
+                        {!m.isAdmin && <button onClick={()=>setDeleteTarget(m)} style={{width:32,height:32,borderRadius:8,background:'var(--rose-a10)',color:'var(--accent-rose)',border:'1px solid var(--rose-a20)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}} title="ລຶບ"><Trash2 size={16}/></button>}
                       </div>
                     </td>
                   </tr>

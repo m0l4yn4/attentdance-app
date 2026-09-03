@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { 
-  LuCalendarRange, LuPlus, LuPencil, LuTrash2, LuQrCode, 
-  LuUsers, LuClock, LuMapPin, LuUserCheck, 
-  LuX, LuCamera, LuCheck, LuRefreshCw, LuCalendar, LuBell
-} from 'react-icons/lu'
+  CalendarRange, Plus, Pencil, Trash2, QrCode, 
+  Users, Clock, MapPin, UserCheck, 
+  X, Camera, Check, RefreshCw, Calendar, Bell, Pin, Target, Sparkles
+} from 'lucide-react'
 import { Reveal } from '../Reveal'
 import LoadingSpinner from '../LoadingSpinner'
 import { SH, SEC, W, card, INP } from './HomeCommon'
 import api from '../../api/client'
 
-export default function EventsSection({ members, user }) {
+export default function EventsSection({ members = [], user, selectedEventId }) {
+  const navigate = useNavigate()
+  const isAdmin = user?.role === 'admin'
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -53,7 +56,7 @@ export default function EventsSection({ members, user }) {
       setEvents(data)
     } catch (err) {
       console.error(err)
-      setError('ไม่สามารถโหลดข้อมูลกิจกรรมได้')
+      setError('ບໍ່ສາມາດໂຫຼດຂໍ້ມູນ Event ໄດ້')
     } finally {
       setLoading(false)
     }
@@ -101,7 +104,7 @@ export default function EventsSection({ members, user }) {
     const file = e.target.files[0]
     if (!file) return
     if (file.size > 3 * 1024 * 1024) {
-      alert('รูปภาพต้องมีขนาดไม่เกิน 3MB')
+      alert('ຮູບພາບຕ້ອງມີຂະໜາດບໍ່ເກີນ 3MB')
       return
     }
     const reader = new FileReader()
@@ -121,7 +124,7 @@ export default function EventsSection({ members, user }) {
 
   const handleRemoveDate = (d) => {
     if (form.dates.length <= 1) {
-      alert('ต้องกำหนดอย่างน้อย 1 วัน')
+      alert('ຕ້ອງກຳນົດຢ່າງໜ້ອຍ 1 ວັນ')
       return
     }
     setForm(prev => ({ ...prev, dates: prev.dates.filter(item => item !== d) }))
@@ -130,7 +133,7 @@ export default function EventsSection({ members, user }) {
   const handleSaveEvent = async (e) => {
     e.preventDefault()
     if (!form.title.trim() || !form.startTime || !form.endTime) {
-      alert('กรุณากรอกชื่อกิจกรรม เวลาเริ่มต้น และเวลาสิ้นสุด')
+      alert('ກະລຸນາໃສ່ຊື່ Event, ເວລາເລີ່ມ ແລະ ເວລາສິ້ນສຸດ')
       return
     }
 
@@ -144,28 +147,28 @@ export default function EventsSection({ members, user }) {
       setShowModal(false)
       loadEvents()
     } catch (err) {
-      alert(err.response?.data?.error || 'เกิดข้อผิดพลาดในการบันทึกกิจกรรม')
+      alert(err.response?.data?.error || 'ເກີດຂໍ້ຜິດພາດໃນການບັນທຶກ Event')
     } finally {
       setSubmitting(false)
     }
   }
 
   const handleDeleteEvent = async (id, title) => {
-    if (!window.confirm(`คุณต้องการลบกิจกรรม "${title}" ใช่หรือไม่?`)) return
+    if (!window.confirm(`ທ່ານຕ້ອງການລຶບ Event "${title}" ຫຼື ບໍ່?`)) return
     try {
       await api.delete(`/events/${id}`)
       loadEvents()
     } catch (err) {
-      alert(err.response?.data?.error || 'ไม่สามารถลบกิจกรรมได้')
+      alert(err.response?.data?.error || 'ບໍ່ສາມາດລຶບ Event ໄດ້')
     }
   }
 
   const handleSendNotify = async (eventId, title) => {
     try {
       await api.post(`/events/${eventId}/notify`)
-      alert(`ส่งการแจ้งเตือนกิจกรรม "${title}" ไปยังสมาชิกเรียบร้อยแล้ว! 🔔`)
+      alert(`ສົ່ງການແຈ້ງເຕືອນ Event "${title}" ຫາສະມາຊິກ ສຳເລັດແລ້ວ!`)
     } catch (err) {
-      alert(err.response?.data?.error || 'เกิดข้อผิดพลาดในการส่งการแจ้งเตือน')
+      alert(err.response?.data?.error || 'ເກີດຂໍ້ຜິດພາດໃນການສົ່ງການແຈ້ງເຕືອນ')
     }
   }
 
@@ -250,22 +253,117 @@ export default function EventsSection({ members, user }) {
         memberIds: Array.from(checkedMemberIds),
         date: attDate
       })
-      alert('บันทึกข้อมูลการเข้าร่วมเรียบร้อยแล้ว')
+      alert('ບັນທຶກຂໍ້ມູນການເຂົ້າຮ່ວມ ສຳເລັດແລ້ວ')
       setAttModalEvent(null)
       loadEvents()
     } catch (err) {
-      alert(err.response?.data?.error || 'เกิดข้อผิดพลาดในการบันทึก')
+      alert(err.response?.data?.error || 'ເກີດຂໍ້ຜິດພາດໃນການບັນທຶກ')
     } finally {
       setSavingAtt(false)
     }
+  }
+
+  const openEventDetail = (event, eventId) => {
+    // Admin controls live inside the card. Their own action must win over the
+    // card's detail link when they are selected.
+    if (event.target.closest('button, a, input, select, textarea, label')) return
+    navigate(`/events/${eventId}`)
+  }
+
+  const openEventDetailWithKeyboard = (event, eventId) => {
+    if (event.target !== event.currentTarget || !['Enter', ' '].includes(event.key)) return
+    event.preventDefault()
+    navigate(`/events/${eventId}`)
+  }
+
+  const selectedEvent = selectedEventId ? events.find(event => event.id === selectedEventId) : null
+
+  if (selectedEventId && !loading) {
+    if (!selectedEvent) {
+      return (
+        <section id="events" style={SEC()}>
+          <div style={W}>
+            <button type="button" className="btn-ghost" onClick={() => navigate('/events')}>
+              ← ກັບໄປລາຍການກິດຈະກຳ
+            </button>
+            <div style={{ ...card, marginTop: 20, padding: 32, textAlign: 'center' }}>
+              <CalendarRange size={30} style={{ color: 'var(--text-muted)', marginBottom: 10 }} />
+              <p style={{ color: 'var(--text-main)', fontWeight: 800 }}>ບໍ່ພົບກິດຈະກຳນີ້</p>
+              <p style={{ color: 'var(--secondary-text)', fontSize: 13, marginTop: 4 }}>ກິດຈະກຳອາດຖືກລຶບ ຫຼື ທ່ານບໍ່ໄດ້ຮັບເຊີນ</p>
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    const invitedCount = selectedEvent.participants?.length || members.length
+    const attendedCount = selectedEvent.attendances?.length || 0
+    return (
+      <section id="event-detail" style={SEC()}>
+        <div style={W}>
+          <button type="button" className="btn-ghost" onClick={() => navigate('/events')}>
+            ← ກັບໄປລາຍການກິດຈະກຳ
+          </button>
+
+          <article style={{ ...card, marginTop: 16, overflow: 'hidden' }}>
+            {selectedEvent.coverImage && (
+              <img src={selectedEvent.coverImage} alt="" style={{ display: 'block', width: '100%', maxHeight: 280, objectFit: 'cover' }} />
+            )}
+            <div style={{ padding: 'clamp(20px, 4vw, 36px)' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 24 }}>
+                <div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: 'var(--primary)', fontSize: 12, fontWeight: 800, marginBottom: 8 }}>
+                    <CalendarRange size={16} /> ກິດຈະກຳ
+                  </div>
+                  <h1 style={{ margin: 0, color: 'var(--text-main)', fontSize: 26, lineHeight: 1.25, fontWeight: 800 }}>{selectedEvent.title}</h1>
+                </div>
+                <span className="badge-status" style={{ color: 'var(--primary)', background: 'var(--primary-alpha-10)' }}>
+                  {selectedEvent.startTime} – {selectedEvent.endTime}
+                </span>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10, marginBottom: 24 }}>
+                <div style={{ padding: 14, background: 'var(--surface-2)', borderRadius: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: 'var(--primary)', fontSize: 12, fontWeight: 800 }}><Calendar size={15} /> ວັນທີ</div>
+                  <div style={{ color: 'var(--text-main)', fontSize: 13, fontWeight: 700, marginTop: 5 }}>{selectedEvent.dates?.join(', ') || '—'}</div>
+                </div>
+                <div style={{ padding: 14, background: 'var(--surface-2)', borderRadius: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: 'var(--accent-amber)', fontSize: 12, fontWeight: 800 }}><MapPin size={15} /> ສະຖານທີ່</div>
+                  <div style={{ color: 'var(--text-main)', fontSize: 13, fontWeight: 700, marginTop: 5 }}>{selectedEvent.location || 'ບໍ່ໄດ້ລະບຸ'}</div>
+                </div>
+                <div style={{ padding: 14, background: 'var(--surface-2)', borderRadius: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: 'var(--accent-green)', fontSize: 12, fontWeight: 800 }}><UserCheck size={15} /> ຜູ້ຈັດ</div>
+                  <div style={{ color: 'var(--text-main)', fontSize: 13, fontWeight: 700, marginTop: 5 }}>{selectedEvent.organizer || 'ບໍ່ໄດ້ລະບຸ'}</div>
+                </div>
+              </div>
+
+              <div style={{ borderTop: '1px solid var(--border-soft)', paddingTop: 20 }}>
+                <h2 style={{ fontSize: 14, color: 'var(--text-main)', margin: '0 0 8px', fontWeight: 800 }}>ລາຍລະອຽດ</h2>
+                <p style={{ margin: 0, maxWidth: 720, whiteSpace: 'pre-wrap', color: 'var(--text-soft)', fontSize: 14, lineHeight: 1.7 }}>{selectedEvent.description || 'ບໍ່ມີລາຍລະອຽດເພີ່ມເຕີມ'}</p>
+              </div>
+
+              {isAdmin && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 24, padding: '14px 16px', background: 'var(--surface-2)', borderRadius: 10, flexWrap: 'wrap' }}>
+                  <span style={{ color: 'var(--text-soft)', fontSize: 13, fontWeight: 700 }}><Users size={15} style={{ verticalAlign: '-3px', marginRight: 5 }} />ເຂົ້າຮ່ວມ {attendedCount} / {invitedCount} ຄົນ</span>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button type="button" className="btn-secondary" onClick={() => openAttModal(selectedEvent)}><Users size={15} /> ເຊັກຊື່</button>
+                    <button type="button" className="btn-primary" onClick={() => openQrModal(selectedEvent)}><QrCode size={15} /> QR Code</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </article>
+        </div>
+      </section>
+    )
   }
 
   return (
     <section id="events" style={SEC()}>
       <div style={W}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-          <Reveal><SH icon={<LuCalendarRange />} title="จัดการกิจกรรม (Events)" /></Reveal>
-          <button
+          <Reveal><SH icon={<CalendarRange size={20} />} title="ຈັດການ Event" /></Reveal>
+          {isAdmin && <button
             onClick={openCreateModal}
             style={{
               display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px',
@@ -274,20 +372,22 @@ export default function EventsSection({ members, user }) {
               boxShadow: 'var(--shadow-action)'
             }}
           >
-            <LuPlus size={18} /> สร้างกิจกรรมใหม่
-          </button>
+            <Plus size={18} /> ສ້າງ Event ໃໝ່
+          </button>}
         </div>
 
         {loading ? (
           <div style={{ textAlign: 'center', padding: 60 }}><LoadingSpinner /></div>
         ) : events.length === 0 ? (
           <div style={{ ...card, padding: 48, textAlign: 'center' }}>
-            <div style={{ fontSize: 40, marginBottom: 12 }}>📅</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-main)', marginBottom: 6 }}>ยังไม่มีกิจกรรม</div>
-            <div style={{ fontSize: 13, color: 'var(--secondary-text)', marginBottom: 20 }}>สร้างกิจกรรมใหม่ เช่น ประชุม ประชุมผู้ปกครอง หรืออบรมวิชาการ</div>
-            <button onClick={openCreateModal} style={{ padding: '9px 18px', borderRadius: 10, background: 'var(--primary-alpha-12)', color: 'var(--primary)', border: '1px solid var(--primary-alpha-22)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
-              + สร้างกิจกรรมแรก
-            </button>
+            <div style={{ display: 'inline-flex', padding: 16, borderRadius: '50%', background: 'var(--primary-a10)', color: 'var(--primary)', marginBottom: 16 }}>
+              <Calendar size={32} />
+            </div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-main)', marginBottom: 6 }}>ຍັງບໍ່ມີ Event</div>
+            <div style={{ fontSize: 13, color: 'var(--secondary-text)', marginBottom: 20 }}>ສ້າງ Event ໃໝ່ ເຊັ່ນ: ກອງປະຊຸມ, ປະຊຸມຜູ້ປົກຄອງ ຫຼື ອົບຮົມ</div>
+            {isAdmin && <button onClick={openCreateModal} style={{ padding: '9px 18px', borderRadius: 10, background: 'var(--primary-alpha-12)', color: 'var(--primary)', border: '1px solid var(--primary-alpha-22)', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+              + ສ້າງ Event ທຳອິດ
+            </button>}
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: 20 }}>
@@ -295,7 +395,16 @@ export default function EventsSection({ members, user }) {
               const invitedCount = ev.participants?.length > 0 ? ev.participants.length : members.length
               const attendedCount = ev.attendances?.length || 0
               return (
-                <div key={ev.id} style={{ ...card, padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                <article
+                  key={ev.id}
+                  data-testid={`event-card-${ev.id}`}
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`ເປີດລາຍລະອຽດກິດຈະກຳ: ${ev.title}`}
+                  onClick={event => openEventDetail(event, ev.id)}
+                  onKeyDown={event => openEventDetailWithKeyboard(event, ev.id)}
+                  style={{ ...card, padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: 'pointer' }}
+                >
                   {/* Cover Image */}
                   {ev.coverImage ? (
                     <div style={{ width: '100%', height: 140, overflow: 'hidden', position: 'relative' }}>
@@ -306,7 +415,7 @@ export default function EventsSection({ members, user }) {
                     </div>
                   ) : (
                     <div style={{ width: '100%', height: 80, background: 'linear-gradient(135deg, var(--primary-a18), var(--accent-cyan-a15))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px' }}>
-                      <span style={{ fontSize: 24 }}>📌</span>
+                      <Pin size={20} style={{ color: 'var(--primary)' }} />
                       <span style={{ fontSize: 12, fontWeight: 800, padding: '4px 10px', borderRadius: 20, background: 'var(--surface-1)', color: 'var(--primary)', border: '1px solid var(--border-soft)' }}>
                         {ev.startTime} - {ev.endTime}
                       </span>
@@ -326,66 +435,76 @@ export default function EventsSection({ members, user }) {
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--secondary-text)', marginBottom: 16 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <LuCalendar size={14} style={{ color: 'var(--primary)' }} />
-                        <span>วันที่: {ev.dates?.join(', ')}</span>
+                        <Calendar size={14} style={{ color: 'var(--primary)' }} />
+                        <span>ວັນທີ: {ev.dates?.join(', ')}</span>
                       </div>
                       {ev.location && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <LuMapPin size={14} style={{ color: 'var(--accent-amber)' }} />
-                          <span>สถานที่: {ev.location}</span>
+                          <MapPin size={14} style={{ color: 'var(--accent-amber)' }} />
+                          <span>ສະຖານທີ່: {ev.location}</span>
                         </div>
                       )}
                       {ev.organizer && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <LuUserCheck size={14} style={{ color: 'var(--accent-green)' }} />
-                          <span>ผู้จัด: {ev.organizer}</span>
+                          <UserCheck size={14} style={{ color: 'var(--accent-green)' }} />
+                          <span>ຜູ້ຈັດ: {ev.organizer}</span>
                         </div>
                       )}
                     </div>
 
                     {/* Stats */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: 'var(--surface-2)', borderRadius: 10, marginBottom: 16 }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-soft)' }}>ผู้เข้าร่วม:</div>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-soft)' }}>ຜູ້ເຂົ້າຮ່ວມ:</div>
                       <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--primary)' }}>
-                        {attendedCount} / {invitedCount} คน
+                        {attendedCount} / {invitedCount} ຄົນ
                       </div>
                     </div>
 
                     {/* Action Buttons */}
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/events/${ev.id}`)}
+                      className="btn-secondary"
+                      style={{ width: '100%', marginBottom: isAdmin ? 8 : 0 }}
+                    >
+                      ເບິ່ງລາຍລະອຽດ
+                    </button>
+                    {isAdmin && (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 'auto' }}>
                       <button
                         onClick={() => openAttModal(ev)}
                         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', borderRadius: 8, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontSize: 12, fontWeight: 700, color: 'var(--text-main)', cursor: 'pointer' }}
                       >
-                        <LuUsers size={14} /> เช็คชื่อ
+                        <Users size={14} /> ເຊັກຊື່
                       </button>
                       <button
                         onClick={() => openQrModal(ev)}
                         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', borderRadius: 8, background: 'var(--primary-alpha-12)', border: '1px solid var(--primary-alpha-22)', fontSize: 12, fontWeight: 700, color: 'var(--primary)', cursor: 'pointer' }}
                       >
-                        <LuQrCode size={14} /> QR Code
+                        <QrCode size={14} /> QR Code
                       </button>
                       <button
                         onClick={() => handleSendNotify(ev.id, ev.title)}
                         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', borderRadius: 8, background: 'var(--amber-alpha-12)', border: '1px solid var(--amber-alpha-22)', fontSize: 12, fontWeight: 700, color: 'var(--accent-amber)', cursor: 'pointer' }}
                       >
-                        <LuBell size={14} /> แจ้งเตือน
+                        <Bell size={14} /> ແຈ້ງເຕືອນ
                       </button>
                       <button
                         onClick={() => openEditModal(ev)}
                         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', borderRadius: 8, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontSize: 12, fontWeight: 700, color: 'var(--secondary-text)', cursor: 'pointer' }}
                       >
-                        <LuPencil size={14} /> แก้ไข
+                        <Pencil size={14} /> ແກ້ໄຂ
                       </button>
                       <button
                         onClick={() => handleDeleteEvent(ev.id, ev.title)}
                         style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '8px', borderRadius: 8, background: 'var(--rose-alpha-10)', border: '1px solid var(--rose-alpha-20)', fontSize: 12, fontWeight: 700, color: 'var(--accent-rose)', cursor: 'pointer' }}
                       >
-                        <LuTrash2 size={14} /> ลบกิจกรรม
+                        <Trash2 size={14} /> ລຶບ Event
                       </button>
                     </div>
+                    )}
                   </div>
-                </div>
+                </article>
               )
             })}
           </div>
@@ -394,98 +513,98 @@ export default function EventsSection({ members, user }) {
 
       {/* CREATE / EDIT EVENT MODAL */}
       {showModal && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        <div onClick={event => event.target === event.currentTarget && setShowModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ width: '100%', maxWidth: 560, maxHeight: '90vh', background: 'var(--surface-1)', borderRadius: 16, border: '1px solid var(--border-soft)', boxShadow: 'var(--shadow-panel)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-soft)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-main)' }}>
-                {editingEvent ? '✏️ แก้ไขกิจกรรม' : '✨ สร้างกิจกรรมใหม่'}
+              <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                {editingEvent ? <><Pencil size={18} /> ແກ້ໄຂ Event</> : <><Sparkles size={18} /> ສ້າງ Event ໃໝ່</>}
               </div>
               <button onClick={() => setShowModal(false)} style={{ border: 0, background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}>
-                <LuX size={20} />
+                <X size={20} />
               </button>
             </div>
 
             <form onSubmit={handleSaveEvent} style={{ padding: 20, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Cover Image */}
               <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>รูป Cover (ไม่บังคับ)</label>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ຮູບ Cover (ບໍ່ບັງຄັບ)</label>
                 {form.coverImage ? (
                   <div style={{ position: 'relative', width: '100%', height: 120, borderRadius: 10, overflow: 'hidden' }}>
                     <img src={form.coverImage} alt="Cover" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     <button type="button" onClick={() => setForm(prev => ({ ...prev, coverImage: null }))} style={{ position: 'absolute', top: 8, right: 8, padding: 4, borderRadius: '50%', background: 'rgba(0,0,0,0.7)', color: '#fff', border: 0, cursor: 'pointer' }}>
-                      <LuX size={14} />
+                      <X size={14} />
                     </button>
                   </div>
                 ) : (
                   <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', borderRadius: 10, border: '2px dashed var(--border-strong)', background: 'var(--surface-2)', cursor: 'pointer' }}>
-                    <LuCamera size={24} style={{ color: 'var(--primary)', marginBottom: 6 }} />
-                    <span style={{ fontSize: 12, color: 'var(--secondary-text)', fontWeight: 600 }}>อัปโหลดรูปภาพกิจกรรม</span>
+                    <Camera size={24} style={{ color: 'var(--primary)', marginBottom: 6 }} />
+                    <span style={{ fontSize: 12, color: 'var(--secondary-text)', fontWeight: 600 }}>ອັບໂຫຼດຮູບພາບ Event</span>
                     <input type="file" accept="image/*" onChange={handleImageUpload} style={{ display: 'none' }} />
                   </label>
                 )}
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ชื่อกิจกรรม *</label>
-                <input style={INP} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="เช่น ประชุมกลุ่มวิชาการ" required />
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ຊື່ Event *</label>
+                <input style={INP} value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} placeholder="ເຊັ່ນ: ກອງປະຊຸມວິຊາການ" required />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ผู้จัด (Organizer)</label>
-                  <input style={INP} value={form.organizer} onChange={e => setForm({ ...form, organizer: e.target.value })} placeholder="เช่น ครูสมชาย" />
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ຜູ້ຈັດ (Organizer)</label>
+                  <input style={INP} value={form.organizer} onChange={e => setForm({ ...form, organizer: e.target.value })} placeholder="ເຊັ່ນ: ອາຈານ" />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>สถานที่ (Location)</label>
-                  <input style={INP} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="เช่น ห้องประชุมใหญ่" />
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ສະຖານທີ່ (Location)</label>
+                  <input style={INP} value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} placeholder="ເຊັ່ນ: ຫ້ອງປະຊຸມ" />
                 </div>
               </div>
 
               {/* Time Window */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>เวลาเริ่ม *</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ເວລາເລີ່ມ *</label>
                   <input type="time" style={INP} value={form.startTime} onChange={e => setForm({ ...form, startTime: e.target.value })} required />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>เวลาสิ้นสุด *</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ເວລາສິ້ນສຸດ *</label>
                   <input type="time" style={INP} value={form.endTime} onChange={e => setForm({ ...form, endTime: e.target.value })} required />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>สายได้ (นาที)</label>
+                  <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ຊ້າໄດ້ (ນາທີ)</label>
                   <input type="number" style={INP} value={form.lateMinutes} onChange={e => setForm({ ...form, lateMinutes: e.target.value })} min="0" max="120" />
                 </div>
               </div>
 
               {/* Dates */}
               <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>วันที่จัดกิจกรรม</label>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ວັນທີຈັດ Event</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
                   {form.dates.map(d => (
                     <span key={d} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'var(--primary-alpha-12)', color: 'var(--primary)', fontSize: 12, fontWeight: 700, border: '1px solid var(--primary-alpha-22)' }}>
                       {d}
                       {form.dates.length > 1 && (
-                        <LuX size={14} style={{ cursor: 'pointer' }} onClick={() => handleRemoveDate(d)} />
+                        <X size={14} style={{ cursor: 'pointer' }} onClick={() => handleRemoveDate(d)} />
                       )}
                     </span>
                   ))}
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <input type="date" style={{ ...INP, flex: 1 }} value={newDateInput} onChange={e => setNewDateInput(e.target.value)} />
-                  <button type="button" onClick={handleAddDate} style={{ padding: '8px 14px', borderRadius: 8, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>+ เพิ่มวัน</button>
+                  <button type="button" onClick={handleAddDate} style={{ padding: '8px 14px', borderRadius: 8, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>+ ເພີ່ມວັນ</button>
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>รายละเอียดเพิ่มเติม</label>
-                <textarea style={{ ...INP, minHeight: 70, resize: 'vertical' }} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="คำอธิบายเพิ่มเติมเกี่ยวกับกิจกรรม..." />
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)', marginBottom: 6 }}>ລາຍລະອຽດເພີ່ມເຕີມ</label>
+                <textarea style={{ ...INP, minHeight: 70, resize: 'vertical' }} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="ລາຍລະອຽດເພີ່ມເຕີມ..." />
               </div>
 
               {/* Member Selection */}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                   <label style={{ fontSize: 12, fontWeight: 800, color: 'var(--secondary-text)' }}>
-                    ผู้เข้าร่วม ({form.participantIds.length} / {members.length} คน)
+                    ຜູ້ເຂົ້າຮ່ວມ ({form.participantIds.length} / {members.length} ຄົນ)
                   </label>
                   <button
                     type="button"
@@ -498,7 +617,7 @@ export default function EventsSection({ members, user }) {
                     }}
                     style={{ fontSize: 11, color: 'var(--primary)', background: 'none', border: 0, fontWeight: 700, cursor: 'pointer' }}
                   >
-                    {form.participantIds.length === members.length ? 'ยกเลิกทั้งหมด' : 'เลือกทั้งหมด'}
+                    {form.participantIds.length === members.length ? 'ຍົກເລີກທັງໝົດ' : 'ເລືອກທັງໝົດ'}
                   </button>
                 </div>
                 <div style={{ maxHeight: 150, overflowY: 'auto', padding: 10, background: 'var(--surface-2)', borderRadius: 10, border: '1px solid var(--border-soft)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -525,9 +644,9 @@ export default function EventsSection({ members, user }) {
               </div>
 
               <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
-                <button type="button" onClick={() => setShowModal(false)} style={{ flex: 1, padding: 11, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontWeight: 700, fontSize: 13, cursor: 'pointer', color: 'var(--secondary-text)' }}>ยกเลิก</button>
+                <button type="button" onClick={() => setShowModal(false)} style={{ flex: 1, padding: 11, borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontWeight: 700, fontSize: 13, cursor: 'pointer', color: 'var(--secondary-text)' }}>ຍົກເລີກ</button>
                 <button type="submit" disabled={submitting} style={{ flex: 1, padding: 11, borderRadius: 10, background: 'var(--primary)', border: 0, fontWeight: 700, fontSize: 13, cursor: 'pointer', color: 'var(--text-on-primary)', boxShadow: 'var(--shadow-action)' }}>
-                  {submitting ? <LoadingSpinner size={16} color="var(--text-on-primary)" /> : editingEvent ? 'บันทึกการแก้ไข' : 'สร้างกิจกรรม'}
+                  {submitting ? <LoadingSpinner size={16} color="var(--text-on-primary)" /> : editingEvent ? 'ບັນທຶກການແກ້ໄຂ' : 'ສ້າງ Event'}
                 </button>
               </div>
             </form>
@@ -537,16 +656,16 @@ export default function EventsSection({ members, user }) {
 
       {/* QR MODAL */}
       {qrModalEvent && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        <div onClick={event => event.target === event.currentTarget && setQrModalEvent(null)} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ width: '100%', maxWidth: 400, background: 'var(--surface-1)', borderRadius: 16, border: '1px solid var(--border-soft)', padding: 24, textAlign: 'center', boxShadow: 'var(--shadow-panel)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-main)' }}>🔲 QR Code กิจกรรม</div>
-              <button onClick={() => setQrModalEvent(null)} style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)' }}><LuX size={20} /></button>
+              <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: 6 }}><QrCode size={18} /> QR Code ຂອງ Event</div>
+              <button onClick={() => setQrModalEvent(null)} style={{ border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={20} /></button>
             </div>
             
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--primary)', marginBottom: 4 }}>{qrModalEvent.title}</div>
             <div style={{ fontSize: 12, color: 'var(--secondary-text)', marginBottom: 16 }}>
-              ⏰ {qrModalEvent.startTime} - {qrModalEvent.endTime} | {qrModalEvent.location || 'ในห้อง'}
+              <Clock size={12} style={{ display: 'inline', marginRight: 4 }} /> {qrModalEvent.startTime} - {qrModalEvent.endTime} | {qrModalEvent.location || 'ໃນຫ້ອງ'}
             </div>
 
             <div style={{ background: '#fff', padding: 16, borderRadius: 14, display: 'inline-block', boxShadow: '0 2px 10px rgba(0,0,0,0.1)', marginBottom: 16 }}>
@@ -554,29 +673,29 @@ export default function EventsSection({ members, user }) {
             </div>
 
             <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>
-              สแกน QR Code เพื่อบันทึกการเข้าร่วมกิจกรรมนี้
+              ສະແກນ QR Code ເພື່ອບັນທຶກການເຂົ້າຮ່ວມ Event ນີ້
             </div>
 
-            <button onClick={() => setQrModalEvent(null)} style={{ width: '100%', padding: '10px', borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontWeight: 700, fontSize: 13, cursor: 'pointer', color: 'var(--text-main)' }}>ปิดหน้าต่าง</button>
+            <button onClick={() => setQrModalEvent(null)} style={{ width: '100%', padding: '10px', borderRadius: 10, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', fontWeight: 700, fontSize: 13, cursor: 'pointer', color: 'var(--text-main)' }}>ປິດໜ້າຕ່າງ</button>
           </div>
         </div>
       )}
 
       {/* ATTENDANCE MODAL */}
       {attModalEvent && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+        <div onClick={event => event.target === event.currentTarget && setAttModalEvent(null)} style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ width: '100%', maxWidth: 500, maxHeight: '85vh', background: 'var(--surface-1)', borderRadius: 16, border: '1px solid var(--border-soft)', boxShadow: 'var(--shadow-panel)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-soft)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-main)' }}>📋 เช็คชื่อกิจกรรม: {attModalEvent.title}</div>
-                <div style={{ fontSize: 11, color: 'var(--secondary-text)' }}>ติ๊กเลือกรายชื่อคนที่มาเข้าร่วม</div>
+                <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-main)' }}>ເຊັກຊື່ Event: {attModalEvent.title}</div>
+                <div style={{ fontSize: 11, color: 'var(--secondary-text)' }}>ເລືອກລາຍຊື່ຄົນທີ່ມາເຂົ້າຮ່ວມ</div>
               </div>
-              <button onClick={() => setAttModalEvent(null)} style={{ border: 0, background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}><LuX size={20} /></button>
+              <button onClick={() => setAttModalEvent(null)} style={{ border: 0, background: 'transparent', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20} /></button>
             </div>
 
             <div style={{ padding: 16, borderBottom: '1px solid var(--border-soft)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--secondary-text)' }}>วันที่:</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--secondary-text)' }}>ວັນທີ:</span>
                 <select style={{ ...INP, padding: '6px 10px', fontSize: 12 }} value={attDate} onChange={e => handleAttDateChange(e.target.value)}>
                   {attModalEvent.dates?.map(d => (
                     <option key={d} value={d}>{d}</option>
@@ -585,8 +704,8 @@ export default function EventsSection({ members, user }) {
               </div>
 
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" onClick={handleSelectAll} style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--primary-alpha-12)', color: 'var(--primary)', border: '1px solid var(--primary-alpha-22)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>✓ ติ๊กทั้งหมด</button>
-                <button type="button" onClick={handleClearAll} style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--surface-2)', color: 'var(--secondary-text)', border: '1px solid var(--border-soft)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>ยกเลิกทั้งหมด</button>
+                <button type="button" onClick={handleSelectAll} style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--primary-alpha-12)', color: 'var(--primary)', border: '1px solid var(--primary-alpha-22)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>✓ ເລືອກທັງໝົດ</button>
+                <button type="button" onClick={handleClearAll} style={{ padding: '6px 12px', borderRadius: 8, background: 'var(--surface-2)', color: 'var(--secondary-text)', border: '1px solid var(--border-soft)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>ຍົກເລີກທັງໝົດ</button>
               </div>
             </div>
 
@@ -607,13 +726,13 @@ export default function EventsSection({ members, user }) {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <div style={{ width: 18, height: 18, borderRadius: 5, border: `2px solid ${checked ? 'var(--accent-green)' : 'var(--border-strong)'}`, background: checked ? 'var(--accent-green)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-                        {checked && <LuCheck size={12} />}
+                        {checked && <Check size={12} />}
                       </div>
                       <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-main)' }}>{m.name}</span>
                       <span style={{ fontSize: 11, color: 'var(--secondary-text)' }}>({m.studentId})</span>
                     </div>
                     <span style={{ fontSize: 11, fontWeight: 700, color: checked ? 'var(--accent-green)' : 'var(--text-muted)' }}>
-                      {checked ? 'เข้าร่วม' : 'ไม่ได้เข้าร่วม'}
+                      {checked ? 'ເຂົ້າຮ່ວມ' : 'ບໍ່ໄດ້ເຂົ້າຮ່ວມ'}
                     </span>
                   </div>
                 )
@@ -622,14 +741,14 @@ export default function EventsSection({ members, user }) {
 
             <div style={{ padding: 16, borderTop: '1px solid var(--border-soft)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--secondary-text)' }}>
-                มาแล้ว: <strong style={{ color: 'var(--accent-green)' }}>{checkedMemberIds.size}</strong> / {attMembers.length} คน
+                ມາແລ້ວ: <strong style={{ color: 'var(--accent-green)' }}>{checkedMemberIds.size}</strong> / {attMembers.length} ຄົນ
               </div>
               <button
                 onClick={handleSaveAttendance}
                 disabled={savingAtt}
                 style={{ padding: '10px 20px', borderRadius: 10, background: 'var(--primary)', color: 'var(--text-on-primary)', border: 0, fontWeight: 700, fontSize: 13, cursor: 'pointer', boxShadow: 'var(--shadow-action)' }}
               >
-                {savingAtt ? <LoadingSpinner size={16} color="var(--text-on-primary)" /> : 'บันทึกการเช็คชื่อ'}
+                {savingAtt ? <LoadingSpinner size={16} color="var(--text-on-primary)" /> : 'ບັນທຶກການເຊັກຊື່'}
               </button>
             </div>
           </div>

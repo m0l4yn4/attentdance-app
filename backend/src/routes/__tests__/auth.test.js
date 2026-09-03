@@ -107,7 +107,7 @@ describe('Auth Routes', () => {
         })
 
       expect(response.status).toBe(403)
-      expect(response.body.error).toContain('ล็อก')
+      expect(response.body.error).toContain('ລັອກ')
     })
   })
 

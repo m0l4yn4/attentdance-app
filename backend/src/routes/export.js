@@ -6,12 +6,12 @@ import { formatDateParts, parseDateInput } from '../utils/date.js'
 
 const router = Router()
 
-// Status Emoji Map
+// Status Symbol Map (Clean text without emojis)
 const SM = {
-  present: '✅',
-  late: '🕒',
-  absent: '❌',
-  excused: '📌'
+  present: 'P',
+  late: 'L',
+  absent: 'A',
+  excused: 'E'
 }
 
 // Colors (ARGB for ExcelJS)
@@ -47,7 +47,7 @@ function addAttendanceSheet(workbook, sheetName, title, dateRangeStr, targetDays
     row6Data.push('ເຊົ້າ', 'ສວາຍ')
   })
   
-  row5Data.push('ຂາດ (❌)', 'ຊ້າ (🕒)', 'ລາ (📌)')
+  row5Data.push('ຂາດ', 'ຊ້າ', 'ລາ')
   row6Data.push('', '', '')
 
   const row5 = sheet.addRow(row5Data)

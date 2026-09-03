@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../api/client'
 import { useTheme } from '../../context/ThemeContext'
-import { LuEye, LuEyeOff, LuArrowRight, LuArrowLeft, LuSun, LuMoon } from 'react-icons/lu'
+import { Eye, EyeOff, ArrowRight, ArrowLeft, Sun, Moon } from 'lucide-react'
 
 export default function SuperLoginPage() {
   const [password, setPassword] = useState('')
@@ -32,16 +32,16 @@ export default function SuperLoginPage() {
         type="button"
         className="btn-ghost"
         onClick={() => navigate('/', { replace: true })}
-        aria-label="กลับหน้าแรก"
+        aria-label="ກັບໜ້າຫຼັກ"
         style={{ position: 'fixed', top: 20, left: 20, zIndex: 100, background: 'var(--surface-1)', border: '1px solid var(--border-soft)' }}
       >
-        <LuArrowLeft size={17} aria-hidden="true" />
-        กลับหน้าแรก
+        <ArrowLeft size={17} aria-hidden="true" />
+        ກັບໜ້າຫຼັກ
       </button>
       <button
         onClick={toggleTheme}
         aria-label="Toggle Theme"
-        title={theme === 'dark' ? 'เปลี่ยนเป็น Light Mode' : 'เปลี่ยนเป็น Dark Mode'}
+        title={theme === 'dark' ? 'ໃຊ້ Theme ສຫວ່າງ' : 'ໃຊ້ Theme ມືດ'}
         style={{
           position: 'fixed',
           top: 20,
@@ -62,7 +62,7 @@ export default function SuperLoginPage() {
           transition: 'transform 0.25s var(--ease-out-expo), background-color 0.2s, color 0.2s'
         }}
       >
-        {theme === 'dark' ? <LuSun size={18} /> : <LuMoon size={18} />}
+        {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
       {/* Background Orbs */}
@@ -86,17 +86,17 @@ export default function SuperLoginPage() {
                 onChange={e => setPassword(e.target.value)}
                 placeholder="ລະຫັດຜ່ານ"/>
               <button type="button" onClick={() => setShow(v=>!v)} style={{ position:'absolute', right:11, top:'50%', transform:'translateY(-50%)', background:'none', border:'none', cursor:'pointer', fontSize:15, color:'var(--text-muted)', display:'flex', alignItems:'center' }}>
-                {show ? <LuEyeOff /> : <LuEye />}
+                {show ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
           </div>
           {error && <div style={{ fontSize:13, color:'var(--accent-rose)', padding:'9px 12px', borderRadius:9, background:'var(--rose-alpha-10)', border:'1px solid var(--rose-alpha-20)', marginBottom:12 }}>{error}</div>}
           <button type="submit" disabled={loading} style={{ width:'100%', display:'flex', alignItems:'center', justifyContent:'center', gap:8, padding:'12px 0', borderRadius:8, fontSize:14, fontWeight:700, cursor:'pointer', border:'none', background:'var(--primary)', color:'var(--text-on-primary)', opacity:loading?0.7:1, fontFamily:'inherit', boxShadow:'var(--shadow-action)', transition:'all .18s ease-out' }}>
-            {loading ? 'ກຳລັງເຂົ້າ...' : <>{' ເຂົ້າສູ່ລະບົບ'} <LuArrowRight /></>}
+            {loading ? 'ກຳລັງເຂົ້າ...' : <>{' ເຂົ້າສູ່ລະບົບ'} <ArrowRight size={16} /></>}
           </button>
           <div style={{ textAlign:'center', marginTop:16 }}>
             <a href="/login" style={{ fontSize:12, color:'var(--secondary-text)', textDecoration:'none', display:'flex', alignItems:'center', justifyContent:'center', gap:5 }}>
-              <LuArrowLeft /> ກັບໄປໜ້າ Login ທຳມະດາ
+              <ArrowLeft size={14} /> ກັບໄປໜ້າ Login ທຳມະດາ
             </a>
           </div>
         </form>

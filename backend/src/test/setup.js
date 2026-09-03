@@ -11,6 +11,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   // Clean database before each test in strict foreign-key order
+  await prisma.review.deleteMany()
   await prisma.absenceReport.deleteMany()
   await prisma.attendanceRecord.deleteMany()
   await prisma.scannerSession.deleteMany()

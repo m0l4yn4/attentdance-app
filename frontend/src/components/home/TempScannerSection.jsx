@@ -3,17 +3,17 @@ import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import LoadingSpinner from '../LoadingSpinner'
 import {
-  LuCamera,
-  LuClock,
-  LuLock,
-  LuRefreshCw,
-  LuTriangleAlert,
-  LuCircleCheck,
-  LuUserCheck,
-  LuSchool,
-  LuUser,
-  LuX,
-} from 'react-icons/lu'
+  Camera,
+  Clock,
+  Lock,
+  RefreshCw,
+  AlertTriangle,
+  CheckCircle2,
+  UserCheck,
+  School,
+  User,
+  X,
+} from 'lucide-react'
 
 const Cam = lazy(() => import('./Cam'))
 
@@ -160,22 +160,22 @@ export default function TempScannerSection() {
       let humanMsg = errMsg || 'Scan failed. Please try again.'
 
       if (errCode === 'CROSS_ROOM_REJECTED') {
-        humanMsg = '⚠️ QR Code ບໍ່ແມ່ນຂອງຫ້ອງນີ້ (Cross-room scan rejected)'
+        humanMsg = 'QR Code ບໍ່ແມ່ນຂອງຫ້ອງນີ້ (Cross-room scan rejected)'
       } else if (errCode === 'SELF_SCAN_REJECTED') {
-        humanMsg = '⚠️ ບໍ່ສາມາດສະແກນເຊັກຊື່ໃຫ້ຕົນເອງໄດ້ (Cannot scan yourself)'
+        humanMsg = 'ບໍ່ສາມາດສະແກນເຊັກຊື່ໃຫ້ຕົນເອງໄດ້ (Cannot scan yourself)'
       } else if (errCode === 'DUPLICATE_ATTENDANCE') {
-        humanMsg = '⚠️ ສະມາຊິກນີ້ໄດ້ເຊັກຊື່ໄປແລ້ວ (Duplicate attendance)'
+        humanMsg = 'ສະມາຊິກນີ້ໄດ້ເຊັກຊື່ໄປແລ້ວ (Duplicate attendance)'
       } else if (errCode === 'SCANNER_EXPIRED') {
-        humanMsg = '🔒 ສິດສະແກນຂອງທ່ານໝົດອາຍຸແລ້ວ (Scanner access expired)'
+        humanMsg = 'ສິດສະແກນຂອງທ່ານໝົດອາຍຸແລ້ວ (Scanner access expired)'
         setScannerActive(false)
         setShowCam(false)
         fetchActiveStatus()
       } else if (errCode === 'SCANNER_NOT_STARTED') {
-        humanMsg = '⏳ ສິດສະແກນຍັງບໍ່ທັນເລີ່ມຕົ້ນ (Scanner session not started yet)'
+        humanMsg = 'ສິດສະແກນຍັງບໍ່ທັນເລີ່ມຕົ້ນ (Scanner session not started yet)'
       } else if (errCode === 'INVALID_QR') {
-        humanMsg = '❌ QR Code ບໍ່ຖືກຕ້ອງ (Invalid QR format)'
+        humanMsg = 'QR Code ບໍ່ຖືກຕ້ອງ (Invalid QR format)'
       } else if (errCode === 'MEMBER_NOT_FOUND') {
-        humanMsg = '❌ ບໍ່ພົບຂໍ້ມູນສະມາຊິກໃນລະບົບ (Member not found)'
+        humanMsg = 'ບໍ່ພົບຂໍ້ມູນສະມາຊິກໃນລະບົບ (Member not found)'
       }
 
       setFeedback({ type: 'error', message: humanMsg, code: errCode })
@@ -197,7 +197,7 @@ export default function TempScannerSection() {
     return (
       <div className="card-glass" style={{ padding: 32, textAlign: 'center', maxWidth: 500, margin: '0 auto' }}>
         <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(239, 68, 68, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-          <LuTriangleAlert size={28} color="#ef4444" />
+          <AlertTriangle size={28} color="#ef4444" />
         </div>
         <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 8, color: 'var(--text-main)' }}>Scanner Access Unavailable</h2>
         <p style={{ fontSize: 14, color: 'var(--secondary-text)', marginBottom: 20 }}>{error}</p>
@@ -206,7 +206,7 @@ export default function TempScannerSection() {
           onClick={fetchActiveStatus}
           style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px', borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--border-soft)', color: 'var(--text-main)', cursor: 'pointer', fontWeight: 600, fontSize: 14 }}
         >
-          <LuRefreshCw size={16} /> Try Again
+          <RefreshCw size={16} /> Try Again
         </button>
       </div>
     )
@@ -224,11 +224,11 @@ export default function TempScannerSection() {
           {/* Header */}
           <div style={{ textAlign: 'center', marginBottom: 20 }}>
             <div style={{ width: 56, height: 56, borderRadius: 18, background: 'rgba(23, 158, 143, 0.12)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-teal)', marginBottom: 12 }}>
-              <LuCamera size={28} />
+              <Camera size={28} />
             </div>
 
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 20, background: 'rgba(23, 158, 143, 0.12)', color: 'var(--accent-teal)', fontSize: 12, fontWeight: 700, margin: '0 auto 10px', width: 'fit-content' }}>
-              <LuCircleCheck size={14} /> Status: Active
+              <CheckCircle2 size={14} /> Status: Active
             </div>
 
             <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>Attendance Scanner</h1>
@@ -238,7 +238,7 @@ export default function TempScannerSection() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
             <div style={{ background: 'var(--surface-2)', padding: '12px 14px', borderRadius: 14, border: '1px solid var(--border-soft)' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--secondary-text)', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
-                <LuSchool size={13} /> Room
+                <School size={13} /> Room
               </div>
               <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {roomName}
@@ -247,7 +247,7 @@ export default function TempScannerSection() {
 
             <div style={{ background: 'var(--surface-2)', padding: '12px 14px', borderRadius: 14, border: '1px solid var(--border-soft)' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--secondary-text)', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
-                <LuUser size={13} /> Scanner
+                <User size={13} /> Scanner
               </div>
               <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {scannerName} ({scannerStudentId})
@@ -256,7 +256,7 @@ export default function TempScannerSection() {
 
             <div style={{ background: 'var(--surface-2)', padding: '12px 14px', borderRadius: 14, border: '1px solid var(--border-soft)' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--secondary-text)', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
-                <LuClock size={13} /> Valid
+                <Clock size={13} /> Valid
               </div>
               <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-main)' }}>
                 {formatTimeHHmm(scannerSession.startTime)} - {formatTimeHHmm(scannerSession.endTime)}
@@ -265,7 +265,7 @@ export default function TempScannerSection() {
 
             <div style={{ background: 'var(--surface-2)', padding: '12px 14px', borderRadius: 14, border: '1px solid var(--border-soft)' }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--secondary-text)', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 }}>
-                <LuUserCheck size={13} /> Scanned Today
+                <UserCheck size={13} /> Scanned Today
               </div>
               <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--accent-teal)', lineHeight: 1 }}>
                 {scannedTodayCount}
@@ -276,7 +276,7 @@ export default function TempScannerSection() {
           {/* Time Remaining Countdown Card */}
           <div style={{ background: 'var(--surface-2)', borderRadius: 16, padding: 16, marginBottom: 20, border: '1px solid var(--border-soft)', textAlign: 'center' }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--secondary-text)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-              <LuClock size={14} /> Time Remaining
+              <Clock size={14} /> Time Remaining
             </div>
             <div style={{ fontSize: 28, fontWeight: 800, fontFamily: 'monospace', color: remainingMs < 5 * 60 * 1000 ? '#ef4444' : 'var(--text-main)', letterSpacing: '0.05em' }}>
               {formatCountdown(remainingMs)}
@@ -305,7 +305,7 @@ export default function TempScannerSection() {
                 onClick={() => setFeedback(null)}
                 style={{ background: 'none', border: 'none', color: 'currentColor', cursor: 'pointer', padding: 2, display: 'flex', alignItems: 'center' }}
               >
-                <LuX size={16} />
+                <X size={16} />
               </button>
             </div>
           )}
@@ -349,7 +349,7 @@ export default function TempScannerSection() {
                 fontFamily: 'inherit'
               }}
             >
-              <LuCamera size={20} />
+              <Camera size={20} />
               <span>[ Camera Scanner ] ເປີດກ້ອງສະແກນ</span>
             </button>
           )}
@@ -388,7 +388,7 @@ export default function TempScannerSection() {
       <div className="animate-fade-up" style={{ maxWidth: 520, margin: '0 auto' }}>
         <div className="card-glass" style={{ padding: 32, textAlign: 'center', borderTop: '4px solid #f59e0b' }}>
           <div style={{ width: 64, height: 64, borderRadius: 20, background: 'rgba(245, 158, 11, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: '#f59e0b' }}>
-            <LuClock size={32} />
+            <Clock size={32} />
           </div>
 
           <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-main)', marginBottom: 8 }}>Scanner Access Accepted</h1>
@@ -408,7 +408,7 @@ export default function TempScannerSection() {
     <div className="animate-fade-up" style={{ maxWidth: 520, margin: '0 auto' }}>
       <div className="card-glass" style={{ padding: 32, textAlign: 'center', borderTop: '4px solid var(--border-soft)' }}>
         <div style={{ width: 64, height: 64, borderRadius: 20, background: 'rgba(100, 116, 139, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px', color: 'var(--secondary-text)' }}>
-          <LuLock size={32} />
+          <Lock size={32} />
         </div>
 
         <h1 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-main)', marginBottom: 8 }}>Scanner Session Expired</h1>

@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "prisma migrate deploy",
     "dev": "nodemon src/index.js",
+    "prestart": "prisma migrate deploy",
     "start": "node src/index.js",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --runInBand",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
@@ -37,7 +39,6 @@
   },
   "jest": {
     "testEnvironment": "node",
-    "testTimeout": 30000,
     "preset": null,
     "transform": {},
     "testMatch": [

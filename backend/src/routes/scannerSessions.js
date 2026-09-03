@@ -257,6 +257,54 @@ router.get('/room', verifyToken, requireAdmin, async (req, res) => {
 })
 
 /**
+ * GET /api/scanner-sessions/broadcast
+ * Member: Get the scanner assignment currently announced for their room.
+ *
+ * This is room-scoped so members know when to show their Personal QR to the
+ * scanner selected by Admin. The server remains authoritative for expiry.
+ */
+router.get('/broadcast', verifyToken, async (req, res) => {
+  try {
+    if (req.user.role !== 'member') {
+      return res.json({ session: null })
+    }
+
+    const now = new Date()
+    const session = await prisma.scannerSession.findFirst({
+      where: {
+        roomId: req.user.roomId,
+        status: { in: ['PENDING', 'ACCEPTED', 'ACTIVE'] }
+      },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        member: { select: { id: true, name: true, studentId: true } }
+      }
+    })
+
+    if (!session) return res.json({ session: null })
+
+    const synced = await syncStatus(session, now)
+    const logicalStatus = resolveStatus(synced, now)
+    if (['EXPIRED', 'CANCELLED', 'REJECTED'].includes(logicalStatus)) {
+      return res.json({ session: null })
+    }
+
+    return res.json({
+      session: {
+        id: synced.id,
+        member: synced.member,
+        startTime: synced.startTime,
+        endTime: synced.endTime,
+        logicalStatus
+      }
+    })
+  } catch (e) {
+    logger.error(`GET /api/scanner-sessions/broadcast error: ${e.message}`, { stack: e.stack })
+    res.status(500).json({ error: 'Failed to fetch scanner announcement' })
+  }
+})
+
+/**
  * POST /api/scanner-sessions/:id/cancel
  * Admin: Cancel a PENDING, ACCEPTED, or ACTIVE scanner session.
  */
@@ -501,7 +549,7 @@ router.post('/:id/accept', verifyToken, async (req, res) => {
         where: { id: session.id },
         data: { status: 'EXPIRED', expiredAt: now }
       })
-      return res.status(410).json({ error: 'This invitation has already expired', code: 'SCANNER_EXPIRED' })
+      return res.status(410).json({ error: 'This invitation has already expired' })
     }
 
     // Determine new status: ACTIVE if already within window, ACCEPTED if not yet started

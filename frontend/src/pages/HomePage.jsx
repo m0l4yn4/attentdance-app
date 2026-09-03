@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import api from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -32,6 +32,7 @@ function SectionFallback() {
 export default function HomePage() {
   const { user } = useAuth()
   const loc = useLocation()
+  const { eventId } = useParams()
   const path = loc.pathname
   const [ld, setLd] = useState(true)
   const [initialLoad, setInitialLoad] = useState(true)
@@ -305,7 +306,7 @@ export default function HomePage() {
 
       if (parsed && parsed.type === 'event_qr') {
         const res = await api.post('/events/scan', { eventId: parsed.eventId })
-        toast(`✅ เข้าร่วมกิจกรรม "${res.data.event?.title}" สำเร็จ!`)
+        toast(`ເຂົ້າຮ່ວມ Event "${res.data.event?.title}" ສຳເລັດແລ້ວ!`)
         setShowCam(false)
         setEventScanResult(res.data)
         loadAll()
@@ -372,8 +373,8 @@ export default function HomePage() {
                 setDeleteTarget={setDeleteTarget} setViewImage={setViewImage} 
               />
             )}
-            {path === '/events' && (
-              <EventsSection members={members} user={user} />
+            {(path === '/events' || path.startsWith('/events/')) && (
+              <EventsSection members={members} user={user} selectedEventId={eventId} />
             )}
             {path === '/records' && (
               <RecordsSection recs={recs} recMo={recMo} recDate={recDate} setRecMo={setRecMo} setRecDate={setRecDate} />

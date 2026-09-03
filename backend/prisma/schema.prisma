@@ -36,6 +36,7 @@ model Member {
   phone          String?
   email          String?
   googleId       String?
+  facebookId     String?
   authProvider   String             @default("google")
   lastActiveAt   DateTime?
   note           String?
@@ -59,6 +60,7 @@ model Member {
 
   @@unique([studentId, roomId])
   @@unique([googleId, roomId])
+  @@unique([facebookId, roomId])
   @@index([roomId])
   @@index([email])
 }
@@ -127,6 +129,23 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([action])
+}
+
+// Public, immutable feedback. Authors can submit once; only a Super Admin may
+// correct published content. Reviews deliberately have no cascade relation so
+// that a published review remains visible if its originating account is removed.
+model Review {
+  id           String   @id @default(cuid())
+  authorKey    String   @unique
+  authorName   String
+  authorAvatar String?
+  authorRole   String
+  rating       Int
+  message      String?  @db.Text
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([createdAt])
 }
 
 model QRToken {

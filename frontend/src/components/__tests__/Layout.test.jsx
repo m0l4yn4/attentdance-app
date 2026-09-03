@@ -63,6 +63,8 @@ describe('Layout Component', () => {
     expect(document.querySelector('a[href="/dashboard"]')).toBeInTheDocument()
     expect(document.querySelector('a[href="/members"]')).toBeInTheDocument()
     expect(document.querySelector('a[href="/records"]')).toBeInTheDocument()
+    expect(document.querySelector('a[href="/events"]')).toHaveClass('app-nav-link')
+    expect(document.querySelector('a[href="/events"]')).not.toHaveClass('app-nav-link-secondary')
   })
 
   it('should render navigation for member user', () => {
@@ -78,6 +80,7 @@ describe('Layout Component', () => {
     expect(document.querySelector('a[href="/scan"]')).toBeInTheDocument()
     expect(document.querySelector('a[href="/classmates"]')).toBeInTheDocument()
     expect(document.querySelector('a[href="/absence"]')).toBeInTheDocument()
+    expect(document.querySelector('a[href="/events"]')).toHaveClass('app-nav-link')
   })
 
   it('should render user name in header', () => {
@@ -224,5 +227,19 @@ describe('Layout Component', () => {
 
     expect(mockAuthContext.logout).toHaveBeenCalledTimes(1)
     expect(screen.getByTestId('location')).toHaveTextContent('/')
+  })
+
+  it('navigates to landing page when home button in profile menu is clicked', () => {
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <Layout />
+        <LocationProbe />
+      </MemoryRouter>
+    )
+
+    fireEvent.click(document.querySelector('.app-profile-trigger'))
+    fireEvent.click(document.querySelector('.app-home-button'))
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/landing')
   })
 })

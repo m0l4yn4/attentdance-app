@@ -16,6 +16,7 @@ import notificationRoutes from './routes/notifications.js'
 import pushRoutes from './routes/push.js'
 import eventRoutes from './routes/events.js'
 import scannerSessionRoutes from './routes/scannerSessions.js'
+import reviewRoutes from './routes/reviews.js'
 import { catchUpAbsences } from './utils/autoAbsence.js'
 
 import helmet from 'helmet'
@@ -58,6 +59,7 @@ app.use('/api/notifications', notificationRoutes)
 app.use('/api/push', pushRoutes)
 app.use('/api/events', eventRoutes)
 app.use('/api/scanner-sessions', scannerSessionRoutes)
+app.use('/api/reviews', reviewRoutes)
 
 app.get('/api/health', (_, res) => res.json({ ok: true }))
 

@@ -46,6 +46,17 @@ export function memberNotificationData(member, { type, title, message, link }) {
   }
 }
 
+export function superAdminNotificationData(roomId, { type, title, message, link }) {
+  return {
+    roomId,
+    recipientRole: 'superadmin',
+    type,
+    title,
+    message,
+    link: link || null
+  }
+}
+
 export async function createNotificationRecord(client, data) {
   return client.notification.create({ data })
 }
@@ -55,7 +66,7 @@ export async function sendPushForNotification(notification) {
 
   const where = notification.recipientRole === 'member'
     ? { memberId: notification.memberId, recipientRole: 'member' }
-    : { roomId: notification.roomId, recipientRole: 'admin' }
+    : { roomId: notification.roomId, recipientRole: notification.recipientRole }
 
   const subscriptions = await prisma.pushSubscription.findMany({ where })
   if (!subscriptions.length) return
@@ -102,4 +113,9 @@ export function notifyMember(member, { type, title, message, link }) {
   const data = memberNotificationData(member, { type, title, message, link })
   if (!data) return null
   return createNotification(data)
+}
+
+export function notifySuperAdmin(roomId, { type, title, message, link }) {
+  if (!roomId) return null
+  return createNotification(superAdminNotificationData(roomId, { type, title, message, link }))
 }

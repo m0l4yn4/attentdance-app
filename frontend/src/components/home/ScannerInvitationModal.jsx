@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { LuCamera } from 'react-icons/lu'
+import { Camera } from 'lucide-react'
 import LoadingSpinner from '../LoadingSpinner'
 import { ModalShell } from './HomeModals'
 import api from '../../api/client'
@@ -120,14 +120,14 @@ export default function ScannerInvitationModal({
             color: 'var(--primary)'
           }}
         >
-          <LuCamera size={32} />
+          <Camera size={32} />
         </div>
 
         <h2
           id="scanner-invitation-title"
           style={{ fontSize: 18, fontWeight: 800, marginBottom: 6, color: 'var(--text-main)' }}
         >
-          📷 QR Scanner Invitation
+          QR Scanner Invitation
         </h2>
 
         <p

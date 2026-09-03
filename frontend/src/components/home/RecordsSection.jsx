@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { LuClipboardList, LuArrowUp, LuChevronLeft, LuChevronRight } from 'react-icons/lu'
+import { ClipboardList, ArrowUp, ChevronLeft, ChevronRight, XCircle } from 'lucide-react'
 import { Reveal } from '../Reveal'
 import LoadingSpinner from '../LoadingSpinner'
 import { SH, SEC, W, card, INP, Badge } from './HomeCommon'
@@ -107,12 +107,12 @@ export default function RecordsSection({
       <div style={W}>
         <Reveal>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:28,flexWrap:'wrap',gap:12}}>
-            <SH icon={<LuClipboardList />} title="ປະຫວັດການບັນທຶກ"/>
+            <SH icon={<ClipboardList size={20} />} title="ປະຫວັດການບັນທຶກ"/>
             <div style={{display:'flex',gap:10,alignItems:'center'}}>
               <div style={{display:'flex',alignItems:'center',background:'var(--surface-1)',borderRadius:10,border:'1px solid var(--border-soft)',overflow:'hidden'}}>
-                <button onClick={()=>changeDay(-1)} style={{padding:'8px 12px',background:'none',border:'none',color:'var(--secondary-text)',cursor:'pointer',display:'flex',alignItems:'center'}} title="ມື້ວານ"><LuChevronLeft size={18}/></button>
+                <button onClick={()=>changeDay(-1)} style={{padding:'8px 12px',background:'none',border:'none',color:'var(--secondary-text)',cursor:'pointer',display:'flex',alignItems:'center'}} title="ມື້ວານ"><ChevronLeft size={18}/></button>
                 <input type="date" value={recDate} onChange={handleDateChange} style={{...INP, border:'none', background:'transparent', borderRadius:0, width:130, padding:'8px 4px'}}/>
-                <button onClick={()=>changeDay(1)} style={{padding:'8px 12px',background:'none',border:'none',color:'var(--secondary-text)',cursor:'pointer',display:'flex',alignItems:'center'}} title="ມື້ອື່ນ"><LuChevronRight size={18}/></button>
+                <button onClick={()=>changeDay(1)} style={{padding:'8px 12px',background:'none',border:'none',color:'var(--secondary-text)',cursor:'pointer',display:'flex',alignItems:'center'}} title="ມື້ອື່ນ"><ChevronRight size={18}/></button>
               </div>
               <button 
                 onClick={()=>setIsWeekView(!isWeekView)} 
@@ -160,7 +160,8 @@ export default function RecordsSection({
                   <div style={{display:'flex', alignItems:'center', gap:8}}>
                     {isAbsentAllDay ? (
                       <div style={{display:'inline-flex',alignItems:'center',gap:6,background:'var(--rose-a10)',padding:'6px 12px',borderRadius:8}}>
-                        <span style={{fontSize:11,fontWeight:700,color:'var(--accent-rose)'}}>❌ ຂາດຮຽນໝົດມື້</span>
+                        <XCircle size={14} style={{color:'var(--accent-rose)'}} />
+                        <span style={{fontSize:11,fontWeight:700,color:'var(--accent-rose)'}}>ຂາດຮຽນໝົດມື້</span>
                       </div>
                     ) : (
                       <>

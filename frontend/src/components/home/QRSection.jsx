@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { LuSun, LuCloudSun, LuRefreshCw, LuCheck, LuClipboardList, LuCalendarRange } from 'react-icons/lu'
+import { QrCode, Sun, CloudSun, RefreshCw, Check, ClipboardList, Lock, CheckCircle2, Target } from 'lucide-react'
 import QRCode from 'qrcode'
 import { Reveal } from '../Reveal'
 import LoadingSpinner from '../LoadingSpinner'
@@ -78,20 +78,20 @@ export default function QRSection({
   return (
     <section id="qr" style={SEC('var(--primary-a3)')}>
       <div style={W}>
-        <Reveal><SH icon="📱" title="ສ້າງ QR Code"/></Reveal>
+        <Reveal><SH icon={<QrCode size={20} />} title="ສ້າງ QR Code"/></Reveal>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 300px),1fr))',gap:16}}>
           <Reveal d={0}>
             <div style={{...card,padding:28,textAlign:'center'}}>
-              <div style={{display:'flex',gap:8,justifyContent:'center',marginBottom:16,flexWrap:'wrap'}}>
+              {!activeEvent && <div style={{display:'flex',gap:8,justifyContent:'center',marginBottom:16,flexWrap:'wrap'}}>
                 {['morning','afternoon'].map(s=>(
                   <button key={s} onClick={()=>genQR(s)} style={{minWidth:132,padding:'9px 16px',borderRadius:8,fontSize:13,fontWeight:700,cursor:'pointer',border:qrSess===s?'1px solid var(--primary)':'1px solid var(--border-soft)',fontFamily:'inherit',background:qrSess===s?'var(--primary)':'var(--surface-2)',color:qrSess===s?'var(--text-on-primary)':'var(--secondary-text)',boxShadow:'none',transition:'background-color .2s, border-color .2s, color .2s',display:'inline-flex',alignItems:'center',justifyContent:'center',gap:6}}
                     onMouseEnter={e=>{if(qrSess!==s)e.currentTarget.style.background='var(--surface-3)'}}
                     onMouseLeave={e=>{if(qrSess!==s)e.currentTarget.style.background='var(--surface-2)'}}>
-                    {s==='morning' ? <><LuSun size={14} /> ຕອນເຊົ້າ</> : <><LuCloudSun size={14} /> ຕອນສວາຍ</>}
+                    {s==='morning' ? <><Sun size={14} /> ຕອນເຊົ້າ</> : <><CloudSun size={14} /> ຕອນສວາຍ</>}
                   </button>
                 ))}
-              </div>
-              
+              </div>}
+
               {activeEvent ? (
                 <div style={{
                   padding: '10px 14px',
@@ -107,8 +107,8 @@ export default function QRSection({
                   justifyContent: 'center',
                   gap: 8
                 }}>
-                  <LuCalendarRange size={18} />
-                  <span>🎯 กิจกรรมกำลังดำเนินการ: <strong>{activeEvent.title}</strong> ({activeEvent.startTime} - {activeEvent.endTime})</span>
+                  <Target size={18} />
+                  <span>Event ກຳລັງດຳເນີນການ: <strong>{activeEvent.title}</strong> ({activeEvent.startTime} - {activeEvent.endTime})</span>
                 </div>
               ) : (
                 <div style={{
@@ -123,7 +123,9 @@ export default function QRSection({
                 }}>
                   {qrStat.open ? (
                     <div>
-                      <div>🟢 ເປີດຮັບ · {qrSess==='morning'?'ຕົງ ≤08:40 / ຊ້າ ≤09:00':'ຕົງ ≤13:40 / ຊ້າ ≤14:00'}</div>
+                      <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:4}}>
+                        <CheckCircle2 size={14} /> ເປີດຮັບ · {qrSess==='morning'?'ຕົງ ≤08:40 / ຊ້າ ≤09:00':'ຕົງ ≤13:40 / ຊ້າ ≤14:00'}
+                      </div>
                       {qrStat.reason && (
                         <div style={{marginTop:6, fontSize:11, color:'var(--primary)', borderTop:'1px dashed var(--primary-a22)', paddingTop:4}}>
                           ℹ️ {qrStat.reason}
@@ -131,7 +133,9 @@ export default function QRSection({
                       )}
                     </div>
                   ) : (
-                    <div>🔒 {qrStat.reason}</div>
+                    <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:4}}>
+                      <Lock size={14} /> {qrStat.reason}
+                    </div>
                   )}
                 </div>
               )}
@@ -142,7 +146,7 @@ export default function QRSection({
                   <canvas ref={qrRef} style={{display: (activeEvent || qrStat.open) ? 'block' : 'none'}}/>
                   {!activeEvent && !qrStat.open && (
                     <div style={{width: 220, height: 220, display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',background:'var(--surface-2)',borderRadius:12,border:'2px dashed var(--border-strong)'}}>
-                      <span style={{fontSize:32,marginBottom:8}}>🔒</span>
+                      <Lock size={32} style={{color:'var(--secondary-text)',marginBottom:8}} />
                       <span style={{fontSize:13,color:'var(--secondary-text)',fontWeight:700,textAlign:'center'}}>ປິດຮັບສະແກນແລ້ວ</span>
                     </div>
                   )}
@@ -151,10 +155,10 @@ export default function QRSection({
 
               <div style={{fontSize:40,fontWeight:700,letterSpacing:'-3px',fontFamily:'monospace',color:'var(--text-main)',marginBottom:14}}>{clock}</div>
               
-              <button onClick={()=>genQR(qrSess)} style={{padding:'8px 18px',borderRadius:10,fontSize:13,fontWeight:600,background:'var(--surface-2)',color:'var(--secondary-text)',border:'1px solid var(--border-soft)',cursor:'pointer',fontFamily:'inherit',transition:'all .15s'}}
+              <button onClick={()=>genQR(qrSess)} style={{padding:'8px 18px',borderRadius:10,fontSize:13,fontWeight:600,background:'var(--surface-2)',color:'var(--secondary-text)',border:'1px solid var(--border-soft)',cursor:'pointer',fontFamily:'inherit',transition:'all .15s',display:'inline-flex',alignItems:'center',gap:6}}
                 onMouseEnter={e=>{e.currentTarget.style.background='var(--surface-3)';e.currentTarget.style.color='var(--text-main)'}}
                 onMouseLeave={e=>{e.currentTarget.style.background='var(--surface-2)';e.currentTarget.style.color='var(--secondary-text)'}}>
-                <LuRefreshCw size={14} /> ສ້າງໃໝ່
+                <RefreshCw size={14} /> ສ້າງໃໝ່
               </button>
 
               <div style={{marginTop:24, paddingTop:24, borderTop:'1px solid var(--border-soft)'}}>
@@ -193,14 +197,15 @@ export default function QRSection({
                           border: isDisabled ? '1px solid var(--border-soft)' : '1px solid var(--rose-a20)', 
                           cursor: isDisabled ? 'default' : 'pointer', 
                           fontFamily:'inherit', transition:'all .15s',
-                          opacity: isDisabled ? 0.7 : 1
+                          opacity: isDisabled ? 0.7 : 1,
+                          display: 'inline-flex', alignItems: 'center', gap: 6
                         }}
                         onMouseEnter={e=>{if(!isDisabled) e.currentTarget.style.background='var(--rose-a20)'}}
                         onMouseLeave={e=>{if(!isDisabled) e.currentTarget.style.background='var(--rose-a10)'}}
                       >
                         {markAbsentLd ? <><LoadingSpinner size={14} color="currentColor" /> ກຳລັງບັນທຶກ...</> : 
-                         isMarked ? <><LuCheck size={14} style={{verticalAlign:'text-bottom', marginRight:4}} /> ໄດ້ບັນທຶກລາຍຊື່ໄປແລ້ວ</> :
-                         <><LuClipboardList size={14} style={{verticalAlign:'text-bottom', marginRight:4}} /> ບັນທຶກຄົນຂາດທັນທີ (ຊ່ວງ{qrSess==='morning'?'ເຊົ້າ':'ສວາຍ'})</>}
+                         isMarked ? <><Check size={14} /> ໄດ້ບັນທຶກລາຍຊື່ໄປແລ້ວ</> :
+                         <><ClipboardList size={14} /> ບັນທຶກຄົນຂາດທັນທີ (ຊ່ວງ{qrSess==='morning'?'ເຊົ້າ':'ສວາຍ'})</>}
                       </button>
                     )
                   })()}

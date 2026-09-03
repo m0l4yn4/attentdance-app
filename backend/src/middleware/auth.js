@@ -16,8 +16,7 @@ export async function verifyToken(req, res, next) {
     // Security check: Verify user still exists in DB
     if (decoded.role === 'member') {
       const user = await prisma.member.findUnique({ where: { id: decoded.memberId } })
-      if (!user) return res.status(401).json({ error: 'User inactive or not found' })
-      if (user.status !== 'approved') return res.status(403).json({ error: 'Member not approved in this room' })
+      if (!user || user.status !== 'approved') return res.status(401).json({ error: 'User inactive or not found' })
     } else if (decoded.role === 'admin') {
       const room = await prisma.room.findUnique({ where: { id: decoded.roomId } })
       if (!room) return res.status(401).json({ error: 'Room not found' })

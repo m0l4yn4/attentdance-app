@@ -1,31 +1,67 @@
 import { useEffect, useRef, useState } from 'react'
 
-function useVis(threshold = 0.05) {
-  const ref = useRef()
-  const [v, setV] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([e]) => { if (e.isIntersecting) { setV(true); io.unobserve(el) } },
-      { threshold }
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-  return [ref, v]
+const VIEWPORT_OPTIONS = {
+  // Starts the reveal once the element is roughly 20% into the viewport.
+  rootMargin: '0px 0px -20% 0px',
+  threshold: 0.01,
 }
 
-/** Fade + slide-up on scroll into view */
-export function Reveal({ children, d = 0, y = 24, x = 0 }) {
-  const [ref, v] = useVis()
+function useInViewport(options = VIEWPORT_OPTIONS) {
+  const ref = useRef(null)
+  const [isReady, setIsReady] = useState(false)
+  const [isVisible, setIsVisible] = useState(true)
+
+  useEffect(() => {
+    const element = ref.current
+    setIsReady(true)
+
+    if (!element || !('IntersectionObserver' in window)) return undefined
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsVisible(previous => previous === entry.isIntersecting ? previous : entry.isIntersecting)
+    }, options)
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [options])
+
+  return [ref, isReady, isVisible]
+}
+
+/**
+ * Reusable, viewport-aware entrance animation.
+ *
+ * Elements are visible by default, then Intersection Observer controls their
+ * transform and opacity after mount. This keeps content usable if JavaScript
+ * is unavailable, while allowing an element to animate again on scroll-up.
+ */
+export function Reveal({
+  children,
+  d = 0,
+  y = 20,
+  x = 0,
+  variant = 'up',
+  className = '',
+  style,
+}) {
+  const [ref, isReady, isVisible] = useInViewport()
+  const delay = Math.max(0, Number(d) || 0)
+
   return (
     <div
       ref={ref}
+      className={[
+        'scroll-reveal',
+        `scroll-reveal--${variant}`,
+        isReady && 'is-motion-ready',
+        isVisible && 'is-visible',
+        className,
+      ].filter(Boolean).join(' ')}
       style={{
-        opacity: v ? 1 : 0,
-        transform: v ? 'none' : `translate(${x}px, ${y}px)`,
-        transition: `opacity .45s ${d}s cubic-bezier(0.16, 1, 0.3, 1), transform .45s ${d}s cubic-bezier(0.16, 1, 0.3, 1)`,
+        '--reveal-delay': `${delay}s`,
+        '--reveal-x': `${x}px`,
+        '--reveal-y': `${y}px`,
+        ...style,
       }}
     >
       {children}
@@ -33,19 +69,46 @@ export function Reveal({ children, d = 0, y = 24, x = 0 }) {
   )
 }
 
-/** Animated counting number */
+/** Wrap repeated items to reveal them in a short, capped sequence. */
+export function RevealList({ children, stagger = 0.07, variant = 'up', className = '' }) {
+  return (
+    <div className={className}>
+      {Array.isArray(children) && children.map((child, index) => (
+        <Reveal key={child?.key ?? index} d={Math.min(index, 8) * stagger} variant={variant}>
+          {child}
+        </Reveal>
+      ))}
+    </div>
+  )
+}
+
+/** Animated counting number. */
 export function Num({ n, color }) {
-  const [ref, v] = useVis()
+  const [ref, isReady, isVisible] = useInViewport()
   const [cur, setCur] = useState(0)
+  const countedValue = useRef(null)
+
   useEffect(() => {
-    if (!v) return
-    const t = parseInt(n)
-    if (isNaN(t)) { setCur(n); return }
-    let c = 0
-    const s = Math.max(1, Math.ceil(t / 20))
-    const i = setInterval(() => { c = Math.min(c + s, t); setCur(c); if (c >= t) clearInterval(i) }, 40)
-    return () => clearInterval(i)
-  }, [v, n])
+    if (!isReady || !isVisible || countedValue.current === n) return undefined
+    const target = parseInt(n, 10)
+    if (Number.isNaN(target)) {
+      setCur(n)
+      countedValue.current = n
+      return undefined
+    }
+
+    countedValue.current = n
+    let current = 0
+    const step = Math.max(1, Math.ceil(target / 20))
+    const interval = setInterval(() => {
+      current = Math.min(current + step, target)
+      setCur(current)
+      if (current >= target) clearInterval(interval)
+    }, 40)
+
+    return () => clearInterval(interval)
+  }, [isReady, isVisible, n])
+
   return (
     <div ref={ref} style={{ fontSize: 34, fontWeight: 700, letterSpacing: '-1.5px', color, fontFamily: 'monospace' }}>
       {typeof n === 'string' && n.includes('/') ? n : cur}

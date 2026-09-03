@@ -1,5 +1,5 @@
 import React from 'react'
-import { LuUsers } from 'react-icons/lu'
+import { Users } from 'lucide-react'
 import { Reveal } from '../Reveal'
 import { SH, SEC, W, card } from './HomeCommon'
 
@@ -10,7 +10,7 @@ export default function MemberClassmatesSection({
   return (
     <section id="classmates" style={SEC()}>
       <div style={W}>
-        <Reveal><SH icon={<LuUsers />} title="ລາຍຊື່ເພື່ອນຮ່ວມຫ້ອງ"/></Reveal>
+        <Reveal><SH icon={<Users size={20} />} title="ລາຍຊື່ເພື່ອນຮ່ວມຫ້ອງ"/></Reveal>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 280px),1fr))',gap:14}}>
           {cls.map((m,i)=>(
             <Reveal key={m.studentId} d={i*.03}>

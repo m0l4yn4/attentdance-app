@@ -4,7 +4,7 @@ import { verifyToken } from '../middleware/auth.js'
 import { requireAdmin } from '../middleware/auth.js'
 import path from 'path'
 import fs from 'fs'
-import { notifyAdmin, notifyMember } from '../utils/notifications.js'
+import { notifyAdmin, notifyMember, notifySuperAdmin } from '../utils/notifications.js'
 
 const router = Router()
 
@@ -43,6 +43,12 @@ router.post('/', verifyToken, async (req, res) => {
     title: 'New absence report',
     message: `${report.member?.name || 'A member'} submitted an absence report for ${date} (${session}).`,
     link: '/approvals'
+  })
+  await notifySuperAdmin(req.user.roomId, {
+    type: 'absence_pending',
+    title: 'New absence report',
+    message: `${report.member?.name || 'A member'} submitted an absence report for ${date} (${session}).`,
+    link: '?tab=records'
   })
   res.status(201).json(report)
 })

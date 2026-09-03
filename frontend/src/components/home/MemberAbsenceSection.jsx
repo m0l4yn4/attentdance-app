@@ -1,5 +1,5 @@
 import React from 'react'
-import { LuSend, LuCheck, LuClock, LuCircleCheck, LuCircleX } from 'react-icons/lu'
+import { Send, Check, Clock, CheckCircle2, XCircle } from 'lucide-react'
 import { Reveal } from '../Reveal'
 import { SH, SEC, W, card, INP } from './HomeCommon'
 
@@ -11,15 +11,15 @@ export default function MemberAbsenceSection({
   reports = []
 }) {
   const statusInfo = {
-    pending: { label: 'Pending', color: 'var(--accent-amber)', bg: 'var(--amber-a12)', icon: <LuClock size={14} /> },
-    approved: { label: 'Approved', color: 'var(--accent-green)', bg: 'var(--green-a10)', icon: <LuCircleCheck size={14} /> },
-    rejected: { label: 'Rejected', color: 'var(--accent-rose)', bg: 'var(--rose-a12)', icon: <LuCircleX size={14} /> }
+    pending: { label: 'Pending', color: 'var(--accent-amber)', bg: 'var(--amber-a12)', icon: <Clock size={14} /> },
+    approved: { label: 'Approved', color: 'var(--accent-green)', bg: 'var(--green-a10)', icon: <CheckCircle2 size={14} /> },
+    rejected: { label: 'Rejected', color: 'var(--accent-rose)', bg: 'var(--rose-a12)', icon: <XCircle size={14} /> }
   }
 
   return (
     <section id="absence" style={SEC()}>
       <div style={W}>
-        <Reveal><SH icon={<LuSend />} title="ແຈ້ງເຫດຜົນການຂາດ/ລາ"/></Reveal>
+        <Reveal><SH icon={<Send size={20} />} title="ແຈ້ງເຫດຜົນການຂາດ/ລາ"/></Reveal>
         <Reveal>
           <div style={{...card,padding:28,maxWidth:500}}>
             <div style={{fontSize:13,color:'var(--secondary-text)',marginBottom:24}}>ກະລຸນາແຈ້ງເຫດຜົນລ່ວງໜ້າ ຫຼື ພາຍຫຼັງທີ່ຂາດຮຽນ ເພື່ອໃຫ້ຫົວໜ້າຫ້ອງພິຈາລະນາ</div>
@@ -42,7 +42,7 @@ export default function MemberAbsenceSection({
                 <textarea value={abF.reason} onChange={e=>setAbF(p=>({...p,reason:e.target.value}))} placeholder="ລະບຸເຫດຜົນ..." style={{...INP,height:100,resize:'none'}}/>
               </div>
               <button onClick={sendAb} style={{padding:'12px',borderRadius:12,background:abOk?'var(--accent-green)':'var(--primary)',color:'var(--text-on-primary)',border:'none',fontSize:14,fontWeight:700,cursor:'pointer',marginTop:8,display:'flex',alignItems:'center',justifyContent:'center',gap:8,boxShadow:'var(--shadow-action)',transition:'all .3s'}}>
-                {abOk ? <><LuCheck size={18}/> ສົ່ງຄຳແຈ້ງແລ້ວ</> : <><LuSend size={18}/> ສົ່ງຄຳແຈ້ງ</>}
+                {abOk ? <><Check size={18}/> ສົ່ງຄຳແຈ້ງແລ້ວ</> : <><Send size={18}/> ສົ່ງຄຳແຈ້ງ</>}
               </button>
             </div>
           </div>

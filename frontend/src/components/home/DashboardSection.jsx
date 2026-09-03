@@ -1,5 +1,5 @@
 import React from 'react'
-import { LuHand } from 'react-icons/lu'
+import { Hand, Bell, Award, Clock, CheckCircle2, XCircle, BedDouble, Sun, Moon } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts'
 import { Reveal, Num } from '../Reveal'
 import Skeleton from '../Skeleton'
@@ -42,7 +42,7 @@ export default function DashboardSection({
             )}
             <div>
               <h1 style={{fontSize:26,fontWeight:700,letterSpacing:'-0.02em',margin:'0 0 2px',display:'flex',alignItems:'center',gap:8,color:'var(--text-main)'}}>
-                ສະບາຍດີ, {adminDisplayName} <LuHand size={22} style={{color:'var(--accent-amber)'}}/>
+                ສະບາຍດີ, {adminDisplayName} <Hand size={22} style={{color:'var(--accent-amber)'}}/>
               </h1>
               <p style={{fontSize:13,color:'var(--secondary-text)',margin:0}}>
                 ວັນ{DN[now.getDay()]}ທີ {now.getDate()} {MO[now.getMonth()]} {now.getFullYear()+543}
@@ -55,7 +55,7 @@ export default function DashboardSection({
           <Reveal>
             <div style={{display:'flex', alignItems:'center', justifyContent:'space-between', background:'var(--amber-a12)', border:'1px solid var(--amber-a30)', padding:'12px 16px', borderRadius:12, marginBottom:24, flexWrap:'wrap', gap:12}}>
               <div style={{display:'flex', alignItems:'center', gap:10}}>
-                <span style={{fontSize:20}}>🔔</span>
+                <Bell size={20} style={{color:'var(--accent-amber)'}} />
                 <span style={{fontSize:13, color:'var(--text-main)', fontWeight:600}}>
                   ທ່ານມີລາຍການລໍຖ້າອະນຸມັດ: 
                   {pending?.length > 0 && ` ສະມາຊິກໃໝ່ ${pending.length} ຄົນ`}
@@ -135,7 +135,7 @@ export default function DashboardSection({
                       <Skeleton height="20px" style={{marginBottom: 4}} />
                       <Skeleton height="20px" />
                     </>
-                  ) : [{l:'🟢 ມາ',v:dash?.monthPresent||0,p:mT?Math.round((dash?.monthPresent||0)/mT*100):0,c:'var(--accent-green)'},{l:'🟡 ຊ້າ',v:dash?.monthLate||0,p:mT?Math.round((dash?.monthLate||0)/mT*100):0,c:'var(--accent-amber)'},{l:'🔴 ຂາດ',v:dash?.monthAbsent||0,p:mT?Math.round((dash?.monthAbsent||0)/mT*100):0,c:'var(--accent-rose)'}].map(s=>(
+                  ) : [{l:'ມາ',v:dash?.monthPresent||0,p:mT?Math.round((dash?.monthPresent||0)/mT*100):0,c:'var(--accent-green)'},{l:'ຊ້າ',v:dash?.monthLate||0,p:mT?Math.round((dash?.monthLate||0)/mT*100):0,c:'var(--accent-amber)'},{l:'ຂາດ',v:dash?.monthAbsent||0,p:mT?Math.round((dash?.monthAbsent||0)/mT*100):0,c:'var(--accent-rose)'}].map(s=>(
                     <div key={s.l}>
                       <div style={{display:'flex',justifyContent:'space-between',fontSize:12,marginBottom:4}}>
                         <span style={{color:'var(--text-soft)',fontWeight:600}}>{s.l} <span style={{color:'var(--text-main)',marginLeft:4}}>{s.v}</span></span>
@@ -149,7 +149,9 @@ export default function DashboardSection({
                 </div>
               </div>
               <div style={{marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--border-soft)'}}>
-                <div style={{fontSize:10,fontWeight:700,color:'var(--secondary-text)',textTransform:'uppercase',letterSpacing:'1px',marginBottom:12}}>🏆 ມາຊ້າເລື້ອຍໆ (Top Latecomers)</div>
+                <div style={{fontSize:10,fontWeight:700,color:'var(--secondary-text)',textTransform:'uppercase',letterSpacing:'1px',marginBottom:12,display:'flex',alignItems:'center',gap:6}}>
+                  <Award size={14} style={{color:'var(--accent-amber)'}} /> ມາຊ້າເລື້ອຍໆ (Top Latecomers)
+                </div>
                 {(() => {
                   const lateCounts = {}
                   fullMonthRecs.forEach(r => {
@@ -166,7 +168,9 @@ export default function DashboardSection({
                           <span style={{fontSize:12,fontWeight:700,color:'var(--secondary-text)',width:16}}>{idx+1}.</span>
                           <span style={{fontSize:12,fontWeight:600,color:'var(--text-main)'}}>{l.name} <span style={{color:'var(--text-muted)',fontSize:10,fontWeight:400}}>({l.studentId})</span></span>
                         </div>
-                        <span style={{color:'var(--accent-amber)',fontWeight:700,fontSize:12}}>⏰ {l.count} ຄັ້ງ</span>
+                        <span style={{color:'var(--accent-amber)',fontWeight:700,fontSize:12,display:'inline-flex',alignItems:'center',gap:4}}>
+                          <Clock size={12} /> {l.count} ຄັ້ງ
+                        </span>
                       </div>
                     </Reveal>
                   ))
@@ -224,10 +228,10 @@ export default function DashboardSection({
               <p style={{fontSize:13,color:'var(--text-muted)'}}>ຍັງບໍ່ມີ</p>
             ) : (() => {
               const statusInfo = {
-                present: { label:'ຕົງເວລາ', color:'var(--accent-green)', bg:'var(--green-a10)', icon:'✅' },
-                late:    { label:'ມາຊ້າ',   color:'var(--accent-amber)', bg:'var(--amber-a12)', icon:'⏰' },
-                absent:  { label:'ຂາດ',     color:'var(--accent-rose)',  bg:'var(--rose-a12)',  icon:'❌' },
-                excused: { label:'ລາ',       color:'var(--accent-cyan)',  bg:'var(--cyan-a10)',  icon:'🛌' },
+                present: { label:'ຕົງເວລາ', color:'var(--accent-green)', bg:'var(--green-a10)', icon: <CheckCircle2 size={12} /> },
+                late:    { label:'ມາຊ້າ',   color:'var(--accent-amber)', bg:'var(--amber-a12)', icon: <Clock size={12} /> },
+                absent:  { label:'ຂາດ',     color:'var(--accent-rose)',  bg:'var(--rose-a12)',  icon: <XCircle size={12} /> },
+                excused: { label:'ລາ',       color:'var(--accent-cyan)',  bg:'var(--cyan-a10)',  icon: <BedDouble size={12} /> },
               }
               const grouped = Object.values(act.reduce((acc, r) => {
                 const key = `${r.date}_${r.member?.id || r.memberId}`
@@ -264,19 +268,21 @@ export default function DashboardSection({
                     </div>
                     <div style={{display:'flex',alignItems:'center',gap:5,flexShrink:0,flexWrap:'wrap',justifyContent:'flex-end'}}>
                       {isAbsentAllDay ? (
-                        <span style={{fontSize:10,fontWeight:700,padding:'4px 10px',borderRadius:6,background:'var(--rose-a12)',color:'var(--accent-rose)',whiteSpace:'nowrap'}}>❌ ຂາດໝົດມື້</span>
+                        <span style={{fontSize:10,fontWeight:700,padding:'4px 10px',borderRadius:6,background:'var(--rose-a12)',color:'var(--accent-rose)',whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:4}}>
+                          <XCircle size={12} /> ຂາດໝົດມື້
+                        </span>
                       ) : (
                         <>
                           <div style={{display:'inline-flex',alignItems:'center',gap:4,padding:'3px 8px',borderRadius:6,background:g.morning?statusInfo[g.morning.status]?.bg:'var(--surface-2)',opacity:g.morning?1:0.6}}>
-                            <span style={{fontSize:9,color:'var(--secondary-text)'}}>🌤️</span>
+                            <Sun size={12} style={{color:'var(--secondary-text)'}} />
                             {g.morning
-                              ? <span style={{fontSize:10,fontWeight:700,color:statusInfo[g.morning.status]?.color}}>{statusInfo[g.morning.status]?.icon} {statusInfo[g.morning.status]?.label}</span>
+                              ? <span style={{fontSize:10,fontWeight:700,color:statusInfo[g.morning.status]?.color,display:'inline-flex',alignItems:'center',gap:3}}>{statusInfo[g.morning.status]?.icon} {statusInfo[g.morning.status]?.label}</span>
                               : <span style={{fontSize:10,color:'var(--text-muted)'}}>–</span>}
                           </div>
                           <div style={{display:'inline-flex',alignItems:'center',gap:4,padding:'3px 8px',borderRadius:6,background:g.afternoon?statusInfo[g.afternoon.status]?.bg:'var(--surface-2)',opacity:g.afternoon?1:0.6}}>
-                            <span style={{fontSize:9,color:'var(--secondary-text)'}}>🌙</span>
+                            <Moon size={12} style={{color:'var(--secondary-text)'}} />
                             {g.afternoon
-                              ? <span style={{fontSize:10,fontWeight:700,color:statusInfo[g.afternoon.status]?.color}}>{statusInfo[g.afternoon.status]?.icon} {statusInfo[g.afternoon.status]?.label}</span>
+                              ? <span style={{fontSize:10,fontWeight:700,color:statusInfo[g.afternoon.status]?.color,display:'inline-flex',alignItems:'center',gap:3}}>{statusInfo[g.afternoon.status]?.icon} {statusInfo[g.afternoon.status]?.label}</span>
                               : <span style={{fontSize:10,color:'var(--text-muted)'}}>–</span>}
                           </div>
                         </>

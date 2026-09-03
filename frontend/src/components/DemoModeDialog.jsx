@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { LuSparkles, LuShieldCheck, LuUserCheck, LuRefreshCw, LuX, LuClock, LuCircleAlert } from 'react-icons/lu'
+import { Sparkles, ShieldCheck, UserCheck, RefreshCw, X, Clock, AlertCircle } from 'lucide-react'
 
 import LoadingSpinner from './LoadingSpinner'
 
@@ -84,7 +84,7 @@ export default function DemoModeDialog({ onClose }) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
       role="presentation"
-      onClick={onClose}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <section
         role="dialog"
@@ -98,7 +98,7 @@ export default function DemoModeDialog({ onClose }) {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">
-                <LuSparkles size={22} />
+                <Sparkles size={22} />
               </span>
               <div>
                 <span className="inline-block rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold tracking-wide uppercase text-amber-700 dark:text-amber-300">
@@ -115,7 +115,7 @@ export default function DemoModeDialog({ onClose }) {
               aria-label="Close"
               className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-500/10 hover:text-slate-700 dark:hover:text-slate-200"
             >
-              <LuX size={20} />
+              <X size={20} />
             </button>
           </div>
           <p className="mt-3 text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
@@ -133,7 +133,7 @@ export default function DemoModeDialog({ onClose }) {
           >
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-white font-bold shadow-md shadow-amber-500/20">
-                <LuShieldCheck size={22} />
+                <ShieldCheck size={22} />
               </span>
               <div>
                 <span className="text-[15px] font-bold text-[var(--text-main)]">Demo Admin</span>
@@ -153,7 +153,7 @@ export default function DemoModeDialog({ onClose }) {
           >
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-teal-500 text-white font-bold shadow-md shadow-teal-500/20">
-                <LuUserCheck size={22} />
+                <UserCheck size={22} />
               </span>
               <div>
                 <span className="text-[15px] font-bold text-[var(--text-main)]">Demo User</span>
@@ -178,12 +178,12 @@ export default function DemoModeDialog({ onClose }) {
             }`}
           >
             {notice.type === 'pending' ? (
-              <LuClock size={18} className="mt-0.5 shrink-0" />
+              <Clock size={18} className="mt-0.5 shrink-0" />
             ) : notice.type === 'rejected' ? (
-              <LuCircleAlert size={18} className="mt-0.5 shrink-0" />
+              <AlertCircle size={18} className="mt-0.5 shrink-0" />
             ) : (
 
-              <LuSparkles size={18} className="mt-0.5 shrink-0" />
+              <Sparkles size={18} className="mt-0.5 shrink-0" />
             )}
             <div>
               <strong className="block font-bold">{notice.title}</strong>
@@ -208,7 +208,7 @@ export default function DemoModeDialog({ onClose }) {
               disabled={loadingRole !== null || resetting}
               className="flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors disabled:opacity-50"
             >
-              <LuRefreshCw size={14} className={resetting ? 'animate-spin' : ''} />
+              <RefreshCw size={14} className={resetting ? 'animate-spin' : ''} />
               {resetting ? 'Resetting...' : 'Reset Demo Environment'}
             </button>
           ) : <span />}

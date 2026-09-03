@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken'
 import prisma from '../lib/prisma.js'
 import { verifyToken, requireAdmin } from '../middleware/auth.js'
 import { getLocalDateString, getLocalMinutes, getLocalTimeString } from '../utils/date.js'
-import { notifyMember } from '../utils/notifications.js'
+import { notifyMember, notifySuperAdmin } from '../utils/notifications.js'
 
 const router = Router()
 
@@ -104,7 +104,7 @@ router.post('/', verifyToken, requireAdmin, async (req, res) => {
   try {
     const { title, description, organizer, location, coverImage, dates, startTime, endTime, lateMinutes, participantIds } = req.body
     if (!title || !startTime || !endTime) {
-      return res.status(400).json({ error: 'ชื่อกิจกรรม เวลาเริ่มต้น และเวลาสิ้นสุดเป็นข้อมูลจำเป็น' })
+      return res.status(400).json({ error: 'ຊື່ Event, ເວລາເລີ່ມ ແລະ ເວລາສິ້ນສຸດ ແມ່ນຂໍ້ມູນຈຳເປັນ' })
     }
 
     const roomId = req.user.roomId
@@ -140,7 +140,7 @@ router.post('/', verifyToken, requireAdmin, async (req, res) => {
     res.status(214).json(event)
   } catch (err) {
     console.error('[events/create] Error:', err)
-    res.status(500).json({ error: err.message || 'ไม่สามารถสร้างกิจกรรมได้' })
+    res.status(500).json({ error: err.message || 'ບໍ່ສາມາດສ້າງ Event ໄດ້' })
   }
 })
 
@@ -159,10 +159,17 @@ async function sendEventNotifications(event, roomId) {
       })
     }
 
-    if (!targetMembers || targetMembers.length === 0) return
+    const title = `Event ໃໝ່: ${event.title}`
+    const message = `ເວລາ: ${event.startTime} - ${event.endTime} | ສະຖານທີ່: ${event.location || 'ໃນຫ້ອງ'} | ຜູ້ຈັດ: ${event.organizer || '-'}`
 
-    const title = `📢 กิจกรรมใหม่: ${event.title}`
-    const message = `🕒 เวลา: ${event.startTime} - ${event.endTime} น. | 📍 สถานที่: ${event.location || 'ในห้อง'} | 👤 ผู้จัด: ${event.organizer || '-'}`
+    await notifySuperAdmin(roomId, {
+      type: 'event',
+      title: `New event: ${event.title}`,
+      message: `Time: ${event.startTime} - ${event.endTime}${event.location ? ` | Location: ${event.location}` : ''}`,
+      link: '?tab=events'
+    })
+
+    if (!targetMembers || targetMembers.length === 0) return
 
     await Promise.all(
       targetMembers.map(m =>
@@ -170,7 +177,7 @@ async function sendEventNotifications(event, roomId) {
           type: 'event',
           title,
           message,
-          link: '/scan'
+          link: `/events/${event.id}`
         })
       )
     )
@@ -193,14 +200,14 @@ router.post('/:id/notify', verifyToken, requireAdmin, async (req, res) => {
         }
       }
     })
-    if (!event) return res.status(404).json({ error: 'ไม่พบกิจกรรมนี้' })
+    if (!event) return res.status(404).json({ error: 'ບໍ່ພົບ Event ນີ້' })
 
     await sendEventNotifications(event, roomId)
 
-    res.json({ success: true, message: 'ส่งการแจ้งเตือนไปยังสมาชิกเรียบร้อยแล้ว' })
+    res.json({ success: true, message: 'ສົ່ງການແຈ້ງເຕືອນຫາສະມາຊິກ ສຳເລັດແລ້ວ' })
   } catch (err) {
     console.error('[events/notify] Error:', err)
-    res.status(500).json({ error: 'ไม่สามารถส่งการแจ้งเตือนได้' })
+    res.status(500).json({ error: 'ບໍ່ສາມາດສົ່ງການແຈ້ງເຕືອນໄດ້' })
   }
 })
 
@@ -213,7 +220,7 @@ router.patch('/:id', verifyToken, requireAdmin, async (req, res) => {
     const existing = await prisma.event.findFirst({
       where: { id, roomId: req.user.roomId }
     })
-    if (!existing) return res.status(404).json({ error: 'ไม่พบกิจกรรมนี้' })
+    if (!existing) return res.status(404).json({ error: 'ບໍ່ພົບ Event ນີ້' })
 
     // Update main fields
     const updated = await prisma.event.update({
@@ -253,7 +260,7 @@ router.patch('/:id', verifyToken, requireAdmin, async (req, res) => {
     res.json(fullEvent)
   } catch (err) {
     console.error('[events/update] Error:', err)
-    res.status(500).json({ error: 'ไม่สามารถอัปเดตกิจกรรมได้' })
+    res.status(500).json({ error: 'ບໍ່ສາມາດອັບເດດ Event ໄດ້' })
   }
 })
 
@@ -264,13 +271,13 @@ router.delete('/:id', verifyToken, requireAdmin, async (req, res) => {
     const existing = await prisma.event.findFirst({
       where: { id, roomId: req.user.roomId }
     })
-    if (!existing) return res.status(404).json({ error: 'ไม่พบกิจกรรมนี้' })
+    if (!existing) return res.status(404).json({ error: 'ບໍ່ພົບ Event ນີ້' })
 
     await prisma.event.delete({ where: { id } })
-    res.json({ success: true, message: 'ลบกิจกรรมเรียบร้อยแล้ว' })
+    res.json({ success: true, message: 'ລຶບ Event ສຳເລັດແລ້ວ' })
   } catch (err) {
     console.error('[events/delete] Error:', err)
-    res.status(500).json({ error: 'ไม่สามารถลบกิจกรรมได้' })
+    res.status(500).json({ error: 'ບໍ່ສາມາດລຶບ Event ໄດ້' })
   }
 })
 
@@ -289,12 +296,12 @@ router.post('/scan', verifyToken, async (req, res) => {
           if (payload.date) date = payload.date
         }
       } catch (e) {
-        return res.status(401).json({ error: 'QR Token กิจกรรมหมดอายุหรือไม่ถูกต้อง' })
+        return res.status(401).json({ error: 'QR Token ຂອງ Event ໝົດອາຍຸ ຫຼື ບໍ່ຖືກຕ້ອງ' })
       }
     }
 
     if (!eventId) {
-      return res.status(400).json({ error: 'ไม่ระบุ Event ID' })
+      return res.status(400).json({ error: 'ບໍ່ໄດ້ລະບຸ Event ID' })
     }
 
     const event = await prisma.event.findUnique({
@@ -305,19 +312,19 @@ router.post('/scan', verifyToken, async (req, res) => {
     })
 
     if (!event || event.roomId !== req.user.roomId) {
-      return res.status(404).json({ error: 'ไม่พบกิจกรรมนี้ในห้องของคุณ' })
+      return res.status(404).json({ error: 'ບໍ່ພົບ Event ນີ້ໃນ Room ຂອງທ່ານ' })
     }
 
     const memberId = req.user.memberId
     if (!memberId) {
-      return res.status(403).json({ error: 'ไม่พบบัญชีสมาชิก' })
+      return res.status(403).json({ error: 'ບໍ່ພົບບັນຊີສະມາຊິກ' })
     }
 
     // Check if event has restricted participants list
     if (event.participants.length > 0) {
       const isInvited = event.participants.some(p => p.memberId === memberId)
       if (!isInvited) {
-        return res.status(403).json({ error: 'คุณไม่ได้อยู่ในรายชื่อผู้เข้าร่วมกิจกรรมนี้' })
+        return res.status(403).json({ error: 'ທ່ານບໍ່ໄດ້ຢູ່ໃນລາຍຊື່ຜູ້ເຂົ້າຮ່ວມ Event ນີ້' })
       }
     }
 
@@ -354,7 +361,7 @@ router.post('/scan', verifyToken, async (req, res) => {
     })
   } catch (err) {
     console.error('[events/scan] Error:', err)
-    res.status(500).json({ error: err.message || 'ไม่สามารถสแกนเข้าร่วมกิจกรรมได้' })
+    res.status(500).json({ error: err.message || 'ບໍ່ສາມາດສະແກນເຂົ້າຮ່ວມ Event ໄດ້' })
   }
 })
 
@@ -377,7 +384,7 @@ router.get('/:id/attendance', verifyToken, async (req, res) => {
         }
       }
     })
-    if (!event) return res.status(404).json({ error: 'ไม่พบกิจกรรมนี้' })
+    if (!event) return res.status(404).json({ error: 'ບໍ່ພົບ Event ນີ້' })
 
     res.json(event)
   } catch (err) {
@@ -396,10 +403,10 @@ router.post('/:id/attendance/manual', verifyToken, requireAdmin, async (req, res
     const event = await prisma.event.findFirst({
       where: { id, roomId: req.user.roomId }
     })
-    if (!event) return res.status(404).json({ error: 'ไม่พบกิจกรรมนี้' })
+    if (!event) return res.status(404).json({ error: 'ບໍ່ພົບ Event ນີ້' })
 
     if (!Array.isArray(memberIds)) {
-      return res.status(400).json({ error: 'memberIds ต้องเป็น Array' })
+      return res.status(400).json({ error: 'memberIds ຕ້ອງເປັນ Array' })
     }
 
     const scanTime = getLocalTimeString()
@@ -418,7 +425,7 @@ router.post('/:id/attendance/manual', verifyToken, requireAdmin, async (req, res
     res.json({ success: true, count: results.length, date: targetDate })
   } catch (err) {
     console.error('[events/attendance/manual] Error:', err)
-    res.status(500).json({ error: 'ไม่สามารถบันทึกข้อมูลได้' })
+    res.status(500).json({ error: 'ບໍ່ສາມາດບັນທຶກຂໍ້ມູນໄດ້' })
   }
 })
 
@@ -433,10 +440,10 @@ router.delete('/:id/attendance/:memberId', verifyToken, requireAdmin, async (req
       where: { eventId: id, memberId, date: targetDate }
     })
 
-    res.json({ success: true, message: 'ลบการเข้าร่วมเรียบร้อยแล้ว' })
+    res.json({ success: true, message: 'ລຶບການເຂົ້າຮ່ວມ ສຳເລັດແລ້ວ' })
   } catch (err) {
     console.error('[events/attendance/delete] Error:', err)
-    res.status(500).json({ error: 'ไม่สามารถลบข้อมูลได้' })
+    res.status(500).json({ error: 'ບໍ່ສາມາດລຶບຂໍ້ມູນໄດ້' })
   }
 })
 

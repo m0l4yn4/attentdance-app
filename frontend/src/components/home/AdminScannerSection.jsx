@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { LuCamera, LuUserCheck, LuClock, LuTriangleAlert, LuX, LuSend, LuBan, LuInfo } from 'react-icons/lu'
+import { Camera, UserCheck, Clock, AlertTriangle, X, Send, Ban, Info, Inbox } from 'lucide-react'
 import { Reveal } from '../Reveal'
 import LoadingSpinner from '../LoadingSpinner'
 import { card, INP } from './HomeCommon'
@@ -175,7 +175,7 @@ export default function AdminScannerSection({ user, members = [], toast }) {
                 color: 'var(--primary)',
                 fontSize: 18
               }}>
-                <LuCamera />
+                <Camera size={20} />
               </div>
               <div>
                 <h3 style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>ຈັດການສິດສະແກນ QR ໃຫ້ສະມາຊິກ</h3>
@@ -288,7 +288,7 @@ export default function AdminScannerSection({ user, members = [], toast }) {
                   </div>
                 ) : (
                   <div style={{ padding: '20px 0', textAlign: 'center', color: 'var(--secondary-text)', fontSize: 13 }}>
-                    <div style={{ fontSize: 24, marginBottom: 6 }}>📭</div>
+                    <Inbox size={28} style={{ margin: '0 auto 6px', color: 'var(--text-muted)' }} />
                     <span>ຍັງບໍ່ມີການມອບສິດສະແກນທີ່ເປີດໃຊ້ຢູ່</span>
                   </div>
                 )}
@@ -319,7 +319,7 @@ export default function AdminScannerSection({ user, members = [], toast }) {
                   onMouseEnter={e => { if (!cancelling) e.currentTarget.style.background = 'var(--rose-a20)' }}
                   onMouseLeave={e => { if (!cancelling) e.currentTarget.style.background = 'var(--rose-a10)' }}
                 >
-                  <LuBan size={14} /> ຍົກເລີກສິດສະແກນນີ້
+                  <Ban size={14} /> ຍົກເລີກສິດສະແກນນີ້
                 </button>
               )}
             </div>
@@ -409,7 +409,7 @@ export default function AdminScannerSection({ user, members = [], toast }) {
                   </>
                 ) : (
                   <>
-                    <LuSend size={15} />
+                    <Send size={15} />
                     <span>ມອບສິດສະແກນ (Grant Scanner Access)</span>
                   </>
                 )}
@@ -461,7 +461,7 @@ export default function AdminScannerSection({ user, members = [], toast }) {
               justifyContent: 'center',
               margin: '0 auto 16px'
             }}>
-              <LuTriangleAlert size={28} />
+              <AlertTriangle size={28} />
             </div>
 
             <h3 id="cancel-scanner-title" style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-main)', marginBottom: 8 }}>

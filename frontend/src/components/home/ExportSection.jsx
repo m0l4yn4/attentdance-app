@@ -1,5 +1,5 @@
 import React from 'react'
-import { LuDownload } from 'react-icons/lu'
+import { Download } from 'lucide-react'
 import { Reveal } from '../Reveal'
 import LoadingSpinner from '../LoadingSpinner'
 import { SH, SEC, W, card, INP } from './HomeCommon'
@@ -58,7 +58,7 @@ export default function ExportSection({
   return (
     <section id="export" style={SEC()}>
       <div style={W}>
-        <Reveal><SH icon={<LuDownload />} title="Export ຂໍ້ມູນ"/></Reveal>
+        <Reveal><SH icon={<Download size={20} />} title="Export ຂໍ້ມູນ"/></Reveal>
         <Reveal>
           <div style={{...card,padding:28,maxWidth:500}}>
             <div style={{fontSize:13,color:'var(--secondary-text)',marginBottom:24}}>ເລືອກຊ່ວງເວລາທີ່ຕ້ອງການ Export ເປັນໄຟລ໌ Excel (.xlsx) ເພື່ອລາຍງານ</div>
@@ -79,7 +79,7 @@ export default function ExportSection({
                 )}
               </div>
               <button onClick={doExport} disabled={exLd} style={{padding:'12px',borderRadius:12,background:'var(--primary)',color:'var(--text-on-primary)',border:'none',fontSize:14,fontWeight:700,cursor:'pointer',marginTop:8,display:'flex',alignItems:'center',justifyContent:'center',gap:8,boxShadow:'var(--shadow-action)'}}>
-                {exLd ? <LoadingSpinner size={18} color="var(--text-on-primary)"/> : <><LuDownload size={18}/> ດາວໂຫຼດ Excel</>}
+                {exLd ? <LoadingSpinner size={18} color="var(--text-on-primary)"/> : <><Download size={18}/> ດາວໂຫຼດ Excel</>}
               </button>
             </div>
           </div>

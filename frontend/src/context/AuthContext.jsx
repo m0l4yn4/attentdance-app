@@ -85,7 +85,32 @@ export function AuthProvider({ children }) {
       return u
     }
     return data
-  }, [])
+  }, [clearPendingAdmin])
+
+  const loginFacebook = useCallback(async ({ accessToken, credential, role = 'member', roomCode, adminPass }) => {
+    const { data } = await api.post('/auth/facebook', { accessToken, credential, role, roomCode, adminPass })
+    if (data.code === 'NEEDS_ROOM_BINDING' || data.code === 'NEEDS_ADMIN_LINK') {
+      return data
+    }
+    if (data.token) {
+      localStorage.setItem('att_token', data.token)
+      const u = {
+        role: data.role,
+        name: data.name || data.adminName,
+        adminName: data.adminName,
+        color: data.color,
+        avatar: data.avatar || data.adminAvatar,
+        studentId: data.studentId,
+        roomName: data.roomName,
+        email: data.email
+      }
+      localStorage.setItem('att_user', JSON.stringify(u))
+      setUser(u)
+      if (data.role === 'admin') clearPendingAdmin()
+      return u
+    }
+    return data
+  }, [clearPendingAdmin])
 
   const loginDemo = useCallback(async (role) => {
     const { data } = await api.post('/auth/demo', { role })
@@ -127,7 +152,7 @@ export function AuthProvider({ children }) {
   }, [clearPendingAdmin])
 
   return (
-    <AuthContext.Provider value={{ user, pendingAdmin, setPendingAdmin, clearPendingAdmin, loginAdmin, registerAdmin, loginMember, loginGoogle, loginDemo, resetDemo, logout }}>
+    <AuthContext.Provider value={{ user, pendingAdmin, setPendingAdmin, clearPendingAdmin, loginAdmin, registerAdmin, loginMember, loginGoogle, loginFacebook, loginDemo, resetDemo, logout }}>
       {children}
     </AuthContext.Provider>
   )

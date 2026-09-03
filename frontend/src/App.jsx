@@ -59,6 +59,7 @@ export default function App() {
                 <Route path="/dashboard" element={<HomePage />} />
                 <Route path="/qr" element={<HomePage />} />
                 <Route path="/events" element={<HomePage />} />
+                <Route path="/events/:eventId" element={<HomePage />} />
                 <Route path="/approvals" element={<HomePage />} />
                 <Route path="/members" element={<HomePage />} />
                 <Route path="/records" element={<HomePage />} />

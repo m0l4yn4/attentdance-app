@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { LuTriangleAlert, LuUserCheck, LuUsers, LuClipboardList, LuCheck } from 'react-icons/lu'
+import { AlertTriangle, UserCheck, Users, ClipboardList, Check } from 'lucide-react'
 import LoadingSpinner from '../LoadingSpinner'
 import { SM, COLS, INP } from './HomeCommon'
 import { toLocalDateString } from '../../utils/date'
@@ -93,7 +93,7 @@ export function ConfirmModal({ isOpen, onClose, onConfirm, session }) {
         <div style={{ position:'absolute',top:0,left:0,right:0,height:2,background:'linear-gradient(90deg,transparent,var(--accent-rose),#c0392b,transparent)',borderRadius:'20px 20px 0 0' }}/>
         <button type="button" onClick={onClose} aria-label="ປິດ modal" style={{ position:'absolute',top:14,right:14,width:30,height:30,borderRadius:'50%',background:'var(--surface-2)',border:'1px solid var(--border-soft)',color:'var(--text-muted)',cursor:'pointer',fontSize:14,display:'inline-flex',alignItems:'center',justifyContent:'center',padding:0,flexShrink:0,boxSizing:'border-box',transition:'background .2s' }}>✕</button>
         <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--rose-a10)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px', color: 'var(--accent-rose)' }}>
-          <LuTriangleAlert size={32} />
+          <AlertTriangle size={32} />
         </div>
         <h2 id="confirm-modal-title" style={{ fontSize:18,fontWeight:700,marginBottom:8,color:'var(--text-main)' }}>ແນ່ໃຈບໍ່?</h2>
         <p id="confirm-modal-description" style={{ fontSize:14,color:'var(--secondary-text)',marginBottom:24, lineHeight: 1.5 }}>
