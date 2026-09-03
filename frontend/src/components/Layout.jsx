@@ -4,37 +4,41 @@ import api from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import {
-  LuCalendarRange,
-  LuClipboardList,
-  LuDownload,
-  LuFileText,
-  LuLayoutDashboard,
-  LuLogOut,
-  LuMenu,
-  LuMoon,
-  LuQrCode,
-  LuSun,
-  LuUserCheck,
-  LuUsers,
-  LuCamera,
-} from 'react-icons/lu'
+  CalendarRange,
+  ClipboardList,
+  Download,
+  FileText,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  QrCode,
+  Sun,
+  UserCheck,
+  Users,
+  Camera,
+} from 'lucide-react'
 import NotificationBell from './NotificationBell'
 import ScannerInvitationModal from './home/ScannerInvitationModal'
 
 const adminLinks = [
-  { to: '/dashboard', label: 'ພາບລວມ', icon: <LuLayoutDashboard />, primary: true },
-  { to: '/qr', label: 'ສ້າງ QR', icon: <LuQrCode />, primary: true },
-  { to: '/approvals', label: 'ອະນຸມັດ', icon: <LuUserCheck />, primary: true },
-  { to: '/records', label: 'ບັນທຶກ', icon: <LuClipboardList />, primary: true },
-  { to: '/events', label: 'ກິດຈະກຳ', icon: <LuCalendarRange /> },
-  { to: '/members', label: 'ສະມາຊິກ', icon: <LuUsers /> },
-  { to: '/export', label: 'ສົ່ງອອກ', icon: <LuDownload /> },
+  { to: '/dashboard', label: 'ພາບລວມ', icon: <LayoutDashboard size={18} />, primary: true },
+  { to: '/qr', label: 'ສ້າງ QR', icon: <QrCode size={18} />, primary: true },
+  { to: '/approvals', label: 'ອະນຸມັດ', icon: <UserCheck size={18} />, primary: true },
+  { to: '/records', label: 'ບັນທຶກ', icon: <ClipboardList size={18} />, primary: true },
+  // Activities are a daily workflow, so keep them visible instead of hiding
+  // them in the overflow menu with the administrative tools.
+  { to: '/events', label: 'ກິດຈະກຳ', icon: <CalendarRange size={18} />, primary: true },
+  { to: '/members', label: 'ສະມາຊິກ', icon: <Users size={18} /> },
+  { to: '/export', label: 'ສົ່ງອອກ', icon: <Download size={18} /> },
 ]
 
 const memberLinks = [
-  { to: '/scan', label: 'ສະແກນ QR', icon: <LuCamera />, primary: true },
-  { to: '/classmates', label: 'ເພື່ອນຮ່ວມຫ້ອງ', icon: <LuUsers />, primary: true },
-  { to: '/absence', label: 'ແຈ້ງການຂາດ', icon: <LuFileText />, primary: true },
+  { to: '/scan', label: 'ສະແກນ QR', icon: <Camera size={18} />, primary: true },
+  { to: '/events', label: 'ກິດຈະກຳ', icon: <CalendarRange size={18} />, primary: true },
+  { to: '/classmates', label: 'ເພື່ອນຮ່ວມຫ້ອງ', icon: <Users size={18} />, primary: true },
+  { to: '/absence', label: 'ແຈ້ງການຂາດ', icon: <FileText size={18} />, primary: true },
 ]
 
 function AppLogo({ theme }) {
@@ -42,10 +46,11 @@ function AppLogo({ theme }) {
   return <img src={src} alt="ໂລໂກ້ Attendance" className="app-shell-logo" />
 }
 
-function NavItem({ link, className = '', onNavigate }) {
+function NavItem({ link, className = '', onNavigate, style }) {
   return (
     <NavLink
       to={link.to}
+      style={style}
       className={({ isActive }) => `${className} ${isActive ? 'is-active' : ''}`.trim()}
       onClick={onNavigate}
     >
@@ -53,6 +58,29 @@ function NavItem({ link, className = '', onNavigate }) {
       <span>{link.label}</span>
     </NavLink>
   )
+}
+
+function useMenuPresence(isOpen, duration = 280) {
+  const [mounted, setMounted] = useState(isOpen)
+  const [visible, setVisible] = useState(isOpen)
+
+  if (isOpen && !mounted) {
+    setMounted(true)
+  }
+
+  useEffect(() => {
+    if (isOpen) {
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setVisible(true))
+      })
+      return () => cancelAnimationFrame(frame)
+    }
+    setVisible(false)
+    const timeout = window.setTimeout(() => setMounted(false), duration)
+    return () => window.clearTimeout(timeout)
+  }, [isOpen, duration])
+
+  return [mounted, visible]
 }
 
 export default function Layout() {
@@ -72,7 +100,7 @@ export default function Layout() {
 
   const effectiveMemberLinks = user?.role === 'member' ? [
     ...memberLinks,
-    ...(scannerActive ? [{ to: '/temp-scanner', label: '📷 QR Scanner', icon: <LuCamera />, primary: true, isTempScanner: true }] : [])
+    ...(scannerActive ? [{ to: '/temp-scanner', label: 'QR Scanner', icon: <Camera size={18} />, primary: true, isTempScanner: true }] : [])
   ] : memberLinks
 
   const links = user?.role === 'admin' ? adminLinks : effectiveMemberLinks
@@ -196,6 +224,10 @@ export default function Layout() {
   }, [user?.role, user?.memberId, location.pathname, refreshScannerSession])
 
   const toggleMenu = name => setOpenMenu(current => current === name ? null : name)
+  const moreOpen = openMenu === 'more' && secondaryLinks.length > 0
+  const profileOpen = openMenu === 'profile'
+  const [moreMounted, moreVisible] = useMenuPresence(moreOpen)
+  const [profileMounted, profileVisible] = useMenuPresence(profileOpen)
 
   return (
     <div className="app-bg app-shell">
@@ -231,7 +263,7 @@ export default function Layout() {
                 aria-expanded={openMenu === 'more'}
                 aria-controls="app-more-menu"
               >
-                <LuMenu size={17} aria-hidden="true" />
+                <Menu size={17} aria-hidden="true" />
                 ເພີ່ມເຕີມ
               </button>
             )}
@@ -245,7 +277,7 @@ export default function Layout() {
               aria-label={theme === 'dark' ? 'ປ່ຽນເປັນໂໝດສະຫວ່າງ' : 'ປ່ຽນເປັນໂໝດມືດ'}
               title={theme === 'dark' ? 'ໂໝດສະຫວ່າງ' : 'ໂໝດມືດ'}
             >
-              {theme === 'dark' ? <LuSun size={18} /> : <LuMoon size={18} />}
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
             <NotificationBell />
             <button
@@ -267,18 +299,20 @@ export default function Layout() {
         </div>
       </header>
 
-      {openMenu && <button type="button" className="app-menu-scrim" aria-label="ປິດເມນູ" onClick={closeMenu} />}
+      {(moreMounted || profileMounted) && <button type="button" className="app-menu-scrim" aria-label="ປິດເມນູ" onClick={closeMenu} />}
 
-      {openMenu === 'more' && secondaryLinks.length > 0 && (
-        <nav id="app-more-menu" className="app-popover app-more-popover" aria-label="ເມນູເພີ່ມເຕີມ">
-          <p className="app-popover-label">ເມນູເພີ່ມເຕີມ</p>
-          {secondaryLinks.map(link => <NavItem key={link.to} link={link} className="app-popover-link" onNavigate={closeMenu} />)}
+      {moreMounted && (
+        <nav id="app-more-menu" className={`app-popover app-more-popover menu-notebook ${moreVisible ? 'is-open' : ''}`} aria-label="ເມນູເພີ່ມເຕີມ">
+          <p className="app-popover-label menu-choice" style={{ '--i': 0 }}>ເມນູເພີ່ມເຕີມ</p>
+          {secondaryLinks.map((link, index) => (
+            <NavItem key={link.to} link={link} className="app-popover-link menu-choice" style={{ '--i': index + 1 }} onNavigate={closeMenu} />
+          ))}
         </nav>
       )}
 
-      {openMenu === 'profile' && (
-        <section id="app-profile-menu" className="app-popover app-profile-popover" aria-label="ເມນູບັນຊີ">
-          <div className="app-profile-summary">
+      {profileMounted && (
+        <section id="app-profile-menu" className={`app-popover app-profile-popover menu-notebook ${profileVisible ? 'is-open' : ''}`} aria-label="ເມນູບັນຊີ">
+          <div className="app-profile-summary menu-choice" style={{ '--i': 0 }}>
             {user?.avatar ? (
               <img src={user.avatar} alt="" className="app-profile-avatar" />
             ) : (
@@ -290,15 +324,30 @@ export default function Layout() {
               <em>{userRole}</em>
             </div>
           </div>
-          {user?.roomName && <p className="app-room-context">ຫ້ອງ: {user.roomName}</p>}
-          <button
-            type="button"
-            className="app-logout-button"
-            onClick={handleLogout}
-          >
-            <LuLogOut size={17} aria-hidden="true" />
-            ອອກຈາກລະບົບ
-          </button>
+          {user?.roomName && <p className="app-room-context menu-choice" style={{ '--i': 1 }}>ຫ້ອງ: {user.roomName}</p>}
+          <div className="app-profile-actions">
+            <button
+              type="button"
+              className="app-home-button menu-choice"
+              style={{ '--i': 2 }}
+              onClick={() => {
+                closeMenu()
+                navigate('/landing')
+              }}
+            >
+              <Home size={17} aria-hidden="true" />
+              ກັບໄປໜ້າຫຼັກ (Home)
+            </button>
+            <button
+              type="button"
+              className="app-logout-button menu-choice"
+              style={{ '--i': 3 }}
+              onClick={handleLogout}
+            >
+              <LogOut size={17} aria-hidden="true" />
+              ອອກຈາກລະບົບ
+            </button>
+          </div>
         </section>
       )}
 
@@ -325,21 +374,23 @@ export default function Layout() {
             aria-expanded={openMenu === 'more'}
             aria-controls="app-more-menu"
           >
-            <LuMenu size={21} aria-hidden="true" />
+            <Menu size={21} aria-hidden="true" />
             <span>ເພີ່ມເຕີມ</span>
           </button>
         )}
       </nav>
 
-      {openMenu === 'more' && secondaryLinks.length > 0 && (
-        <section className="app-mobile-more-sheet" aria-label="ເມນູເພີ່ມເຕີມ">
+      {moreMounted && (
+        <section className={`app-mobile-more-sheet menu-notebook-sheet ${moreVisible ? 'is-open' : ''}`} aria-label="ເມນູເພີ່ມເຕີມ">
           <div className="app-sheet-handle" aria-hidden="true" />
-          <div className="app-sheet-heading">
+          <div className="app-sheet-heading menu-choice" style={{ '--i': 0 }}>
             <strong>ເພີ່ມເຕີມ</strong>
             <span>ເລືອກວຽກທີ່ຕ້ອງການ</span>
           </div>
           <nav aria-label="ເມນູເພີ່ມເຕີມ">
-            {secondaryLinks.map(link => <NavItem key={link.to} link={link} className="app-sheet-link" onNavigate={closeMenu} />)}
+            {secondaryLinks.map((link, index) => (
+              <NavItem key={link.to} link={link} className="app-sheet-link menu-choice" style={{ '--i': index + 1 }} onNavigate={closeMenu} />
+            ))}
           </nav>
         </section>
       )}
@@ -377,10 +428,14 @@ export default function Layout() {
         .app-profile-summary strong { color: var(--text-main); font-size: 14px; }
         .app-profile-summary span { color: var(--text-muted); font-size: 11px; }
         .app-profile-summary em { width: fit-content; margin-top: 3px; padding: 2px 7px; border-radius: 999px; background: var(--primary-alpha-12); color: var(--primary); font-size: 10px; font-style: normal; font-weight: 800; }
-        .app-room-context { margin: 12px 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--secondary-text); font-size: 11px; font-weight: 700; }
+        .app-room-context { margin: 12px 0 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--secondary-text); font-size: 11px; font-weight: 700; }
+        .app-profile-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .app-home-button { width: 100%; min-height: 42px; display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-main); cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; transition: background-color .18s ease, border-color .18s ease; }
+        .app-home-button:hover { background: var(--primary-alpha-12); color: var(--primary); border-color: var(--primary-alpha-22); }
         .app-logout-button { width: 100%; min-height: 42px; display: flex; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid var(--rose-alpha-20); border-radius: var(--radius-sm); background: var(--rose-alpha-10); color: var(--accent-rose); cursor: pointer; font: inherit; font-size: 13px; font-weight: 800; }
         .main-content { flex: 1; padding-top: 64px; position: relative; z-index: 1; }
-        .app-nav-mobile, .app-mobile-more-sheet { display: none; }
+        .app-nav-mobile { display: none; }
+        .app-mobile-more-sheet { display: none; }
         @media (min-width: 769px) and (max-width: 1120px) {
           .app-nav-link-secondary { display: none; }
         }
@@ -400,8 +455,9 @@ export default function Layout() {
           .app-mobile-link span:last-child, .app-mobile-more span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
           .app-mobile-link.is-active, .app-mobile-more.is-active { color: var(--primary); }
           .app-mobile-link.is-active .nav-item-icon, .app-mobile-more.is-active > svg { transform: translateY(-1px); }
-          .app-popover { display: none; }
-          .app-mobile-more-sheet { position: fixed; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); left: 12px; z-index: 200; max-height: min(420px, calc(100dvh - 176px)); padding: 10px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface-1); box-shadow: var(--shadow-elevated); }
+          .app-more-popover { display: none; }
+          .app-profile-popover { top: 58px; right: 12px; z-index: 200; }
+          .app-mobile-more-sheet { position: fixed; right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); left: 12px; z-index: 200; display: block; max-height: min(420px, calc(100dvh - 176px)); padding: 10px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface-1); box-shadow: var(--shadow-elevated); }
           .app-sheet-handle { width: 34px; height: 4px; margin: 0 auto 10px; border-radius: 999px; background: var(--border-strong); }
           .app-sheet-heading { display: grid; gap: 2px; padding: 2px 6px 10px; }
           .app-sheet-heading strong { color: var(--text-main); font-size: 15px; }

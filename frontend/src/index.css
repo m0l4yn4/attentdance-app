@@ -136,7 +136,7 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg-app)}
+html{background:var(--bg-app);scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;min-width:320px;-webkit-font-smoothing:antialiased;font-family:'Noto Sans Lao',system-ui,sans-serif;background:var(--bg-app);color:var(--text-soft);line-height:1.5;transition:background-color 0.25s ease, color 0.25s ease}
 #root{min-height:100dvh;background:var(--bg-app)}
 ::-webkit-scrollbar{width:4px;height:4px}
@@ -397,10 +397,91 @@ body{margin:0;min-width:320px;-webkit-font-smoothing:antialiased;font-family:'No
 @keyframes ringDraw{from{stroke-dashoffset:207.3}to{stroke-dashoffset:var(--offset)}}
 @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
 
+/* Shared viewport-reveal system. The component applies .is-motion-ready only
+   after mount, so content remains readable if JavaScript is unavailable. */
+.scroll-reveal{
+  --reveal-delay:0s;
+  --reveal-x:0px;
+  --reveal-y:20px;
+  --reveal-duration:560ms;
+}
+
+.scroll-reveal.is-motion-ready{
+  opacity:0;
+  transform:translate3d(var(--reveal-x),var(--reveal-y),0);
+  transition:opacity var(--reveal-duration) var(--ease-out-expo) var(--reveal-delay),transform var(--reveal-duration) var(--ease-out-expo) var(--reveal-delay);
+}
+
+.scroll-reveal--down.is-motion-ready{transform:translate3d(0,calc(var(--reveal-y) * -1),0)}
+.scroll-reveal--left.is-motion-ready{transform:translate3d(-20px,0,0)}
+.scroll-reveal--right.is-motion-ready{transform:translate3d(20px,0,0)}
+.scroll-reveal--scale.is-motion-ready{transform:scale(0.985)}
+.scroll-reveal--fade.is-motion-ready{transform:none}
+
+.scroll-reveal.is-motion-ready.is-visible{opacity:1;transform:translate3d(0,0,0)}
+.scroll-reveal--scale.is-motion-ready.is-visible{transform:scale(1)}
+
 .animate-fade-up{animation:fadeUp 0.35s var(--ease-out-expo) both}
 .animate-scale-in{animation:scaleIn 0.3s var(--ease-out-expo) both}
 .animate-slide-right{animation:slideRight 0.3s var(--ease-out-expo) both}
 .animate-fade-in{animation:fadeIn 0.25s var(--ease-out-expo) both}
+
+/* Notebook-style menu: unroll the panel, then reveal each choice. */
+.notebook-unroll{
+  display:none;
+}
+@media (max-width: 1023px){
+  .notebook-unroll{
+    position:absolute;
+    left:0;
+    right:0;
+    top:100%;
+    z-index:30;
+    display:grid;
+    grid-template-rows:0fr;
+    box-shadow:var(--shadow-elevated);
+    transition:grid-template-rows 0.42s var(--ease-out-expo);
+  }
+  .notebook-unroll.is-open{grid-template-rows:1fr}
+  .notebook-unroll:not(.is-open){pointer-events:none}
+}
+.notebook-unroll-inner{min-height:0;overflow:hidden}
+.menu-choice{
+  opacity:0;
+  transform:translateY(-8px);
+  transition:opacity 0.18s var(--ease-out-quart),transform 0.18s var(--ease-out-quart);
+}
+.notebook-unroll.is-open .menu-choice,
+.menu-notebook.is-open .menu-choice,
+.menu-notebook-sheet.is-open .menu-choice{
+  opacity:1;
+  transform:none;
+  transition:opacity 0.32s var(--ease-out-expo) calc(var(--i, 0) * 48ms),transform 0.36s var(--ease-out-expo) calc(var(--i, 0) * 48ms);
+}
+.menu-notebook{
+  transform-origin:50% 0;
+  opacity:0;
+  transform:translateY(-10px) scaleY(.94);
+  transition:opacity .22s var(--ease-out-quart),transform .22s var(--ease-out-quart);
+}
+.menu-notebook.is-open{
+  opacity:1;
+  transform:none;
+  transition-duration:.38s;
+  transition-timing-function:var(--ease-out-expo);
+}
+.menu-notebook-sheet{
+  transform-origin:50% 100%;
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity .22s var(--ease-out-quart),transform .22s var(--ease-out-quart);
+}
+.menu-notebook-sheet.is-open{
+  opacity:1;
+  transform:none;
+  transition-duration:.4s;
+  transition-timing-function:var(--ease-out-expo);
+}
 
 .d1{animation-delay:0.05s}.d2{animation-delay:0.1s}.d3{animation-delay:0.15s}
 .d4{animation-delay:0.2s}.d5{animation-delay:0.25s}.d6{animation-delay:0.3s}
@@ -420,11 +501,25 @@ input[type="date"],input[type="month"],input[type="week"],select{
 }
 
 @media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
   *,*::before,*::after{
     animation-duration:0.01ms!important;
     animation-iteration-count:1!important;
     scroll-behavior:auto!important;
     transition-duration:0.01ms!important;
+  }
+  .scroll-reveal.is-motion-ready,
+  .scroll-reveal.is-motion-ready.is-visible,
+  .menu-notebook,
+  .menu-notebook.is-open,
+  .menu-notebook-sheet,
+  .menu-notebook-sheet.is-open,
+  .menu-choice,
+  .notebook-unroll.is-open .menu-choice,
+  .menu-notebook.is-open .menu-choice,
+  .menu-notebook-sheet.is-open .menu-choice{
+    opacity:1!important;
+    transform:none!important;
   }
 }
 

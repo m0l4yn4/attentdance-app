@@ -2,7 +2,9 @@ import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { useAuth } from "../context/AuthContext";
+import api from "../api/client";
 import DemoModeDialog from "../components/DemoModeDialog";
+import { Reveal } from "../components/Reveal";
 import {
   Camera,
   Users,
@@ -90,26 +92,26 @@ function RoleChooserDialog({ action, onClose, onOpenDemo }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" role="presentation" onMouseDown={onClose}>
-      <section role="dialog" aria-modal="true" aria-labelledby="role-choice-title" onMouseDown={(event) => event.stopPropagation()} className="surface-panel animate-scale-in w-full max-w-[520px] rounded-[16px] p-5 shadow-xl md:p-7">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm" role="presentation" onClick={(event) => event.target === event.currentTarget && onClose()}>
+      <section role="dialog" aria-modal="true" aria-labelledby="role-choice-title" className="surface-panel animate-scale-in w-full max-w-[520px] rounded-[16px] p-5 shadow-xl md:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[13px] font-semibold text-teal-600 dark:text-teal-400">ATTENDANCE</p>
-            <h2 id="role-choice-title" className="mt-1 text-[21px] font-semibold tracking-tight text-[var(--text-main)]">{action === "join" ? "สมัครเข้าห้อง" : "เข้าสู่ระบบ"}</h2>
-            <p className="mt-2 text-[14px] leading-6 text-slate-500 dark:text-slate-400">เลือกประเภทบัญชีเพื่อดำเนินการด้วย Google</p>
+            <h2 id="role-choice-title" className="mt-1 text-[21px] font-semibold tracking-tight text-[var(--text-main)]">{action === "join" ? "ສະໝັກເຂົ້າຫ້ອງ" : "ເຂົ້າສູ່ລະບົບ"}</h2>
+            <p className="mt-2 text-[14px] leading-6 text-slate-500 dark:text-slate-400">ເລືອກປະເພດບັນຊີເພື່ອດໍາເນີນການດ້ວຍ Google</p>
           </div>
           <button type="button" onClick={onClose} aria-label="ປິດ" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-100"><X size={20} /></button>
         </div>
         <div className="mt-6 flex gap-1 rounded-[12px] border border-slate-200 bg-[var(--surface-2)] p-1 dark:border-slate-700">
           <button type="button" onClick={() => chooseRole("member")} className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-[10px] bg-teal-500 px-3 py-3 text-center text-white transition-colors hover:bg-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 [&>span:nth-child(2)]:!mt-0 [&>span:nth-child(2)]:!text-white [&>span:nth-child(3)]:hidden">
             <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-400"><Users size={19} /></span>
-            <span className="mt-4 block text-[16px] font-semibold text-[var(--text-main)]">ผู้ใช้งาน</span>
-            <span className="mt-1 block text-[13px] leading-5 text-slate-500 dark:text-slate-400">{action === "join" ? "สมัครและส่งคำขอเข้าห้องด้วย Google" : "เข้าสู่ระบบด้วยบัญชี Google ที่ใช้สมัคร"}</span>
+            <span className="mt-4 block text-[16px] font-semibold text-[var(--text-main)]">ຜູ້ໃຊ້ງານ</span>
+            <span className="mt-1 block text-[13px] leading-5 text-slate-500 dark:text-slate-400">{action === "join" ? "ສະໝັກ ແລະ ສົ່ງຄຳຂໍເຂົ້າຫ້ອງດ້ວຍ Google" : "ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີ Google ທີ່ໃຊ້ສະໝັກ"}</span>
           </button>
           <button type="button" onClick={() => chooseRole("admin")} className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-[10px] px-3 py-3 text-center transition-colors hover:bg-[var(--surface-1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 [&>span:nth-child(2)]:!mt-0 [&>span:nth-child(3)]:hidden">
             <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300"><ShieldCheck size={19} /></span>
-            <span className="mt-4 block text-[16px] font-semibold text-[var(--text-main)]">ผู้ดูแลห้อง</span>
-            <span className="mt-1 block text-[13px] leading-5 text-slate-500 dark:text-slate-400">เข้าสู่ระบบด้วย Google แล้วให้ Super Admin ยืนยันสิทธิ์</span>
+            <span className="mt-4 block text-[16px] font-semibold text-[var(--text-main)]">ຜູ້ດູແລຫ້ອງ</span>
+            <span className="mt-1 block text-[13px] leading-5 text-slate-500 dark:text-slate-400">ເຂົ້າສູ່ລະບົບດ້ວຍ Google ແລ້ວໃຫ້ Super Admin ຢືນຢັນສິດ</span>
           </button>
         </div>
 
@@ -121,7 +123,7 @@ function RoleChooserDialog({ action, onClose, onOpenDemo }) {
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-500/10 border border-indigo-500/30 px-4 py-2.5 text-[14px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 transition-colors"
             >
               <Sparkles size={16} />
-              ทดลองใช้งาน Demo Mode (ไม่ต้องใช้ Google Account)
+              ທົດລອງໃຊ້ງານ Demo Mode (ບໍ່ຕ້ອງໃຊ້ Google Account)
             </button>
           </div>
         )}
@@ -130,44 +132,38 @@ function RoleChooserDialog({ action, onClose, onOpenDemo }) {
   );
 }
 
-function SignedInBar({ user, pendingAdmin, onEnterRoom, onLogout }) {
-  if (!user && !pendingAdmin) return null;
-  const label = user?.name || user?.adminName || pendingAdmin?.googleUser?.name || pendingAdmin?.googleUser?.email;
-  const detail = pendingAdmin ? "ຢືນຢັນ Google ແລ້ວ, ກະລຸນາຢືນຢັນສິດແອັດມິນກ່ອນເຂົ້າຫ້ອງ" : user?.role === "admin" ? "ບັນຊີແອັດມິນ" : user?.studentId || "ບັນຊີສະມາຊິກ";
-  return (
-    <div className="border-b border-teal-100 bg-teal-50/70 dark:border-teal-900/50 dark:bg-teal-500/10">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-8">
-        <div className="min-w-0"><p className="truncate text-[14px] font-semibold text-[var(--text-main)]">{label}</p><p className="text-[12px] text-slate-500 dark:text-slate-400">{detail}</p></div>
-        <div className="flex shrink-0 gap-2"><SecondaryButton onClick={onLogout} className="px-3 py-2 text-[13px]">ອອກຈາກລະບົບ</SecondaryButton><PrimaryButton onClick={onEnterRoom} className="px-3 py-2 text-[13px]">{pendingAdmin ? "ຢືນຢັນແອັດມິນ" : "ເຂົ້າຫ້ອງ"}</PrimaryButton></div>
-      </div>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /*  Header                                                              */
 /* ------------------------------------------------------------------ */
-/** Custom eased smooth-scroll — smoother/slower than the browser default,
- *  and accounts for the sticky header height so sections aren't hidden under it. */
-function easeInOutCubic(t) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/** Custom eased smooth-scroll — slower than the browser default, with a
+ *  notebook-like settle, and accounts for the sticky header height. */
+let landingScrollFrame = 0;
+
+function easeOutExpo(t) {
+  return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
-function smoothScrollToY(targetY, duration = 900) {
+function smoothScrollToY(targetY, duration = 1100) {
+  cancelAnimationFrame(landingScrollFrame);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo({ top: targetY, behavior: 'auto' });
+    return;
+  }
+
   const startY = window.scrollY;
   const distance = targetY - startY;
+  if (Math.abs(distance) < 2) return;
   let startTime = null;
 
   function step(timestamp) {
     if (startTime === null) startTime = timestamp;
-    const elapsed = timestamp - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+    const progress = Math.min((timestamp - startTime) / duration, 1);
+    window.scrollTo({ top: startY + distance * easeOutExpo(progress), behavior: "auto" });
     if (progress < 1) {
-      requestAnimationFrame(step);
+      landingScrollFrame = requestAnimationFrame(step);
     }
   }
-  requestAnimationFrame(step);
+  landingScrollFrame = requestAnimationFrame(step);
 }
 
 function smoothScrollToId(id, duration = 900) {
@@ -181,6 +177,7 @@ function smoothScrollToId(id, duration = 900) {
 
 function handleNavClick(e, href) {
   e.preventDefault();
+  e.stopPropagation();
   smoothScrollToId(href.replace("#", ""));
 }
 
@@ -251,32 +248,54 @@ function ThemeToggle({ isDark, onToggle }) {
   );
 }
 
-function AccountMenu({ user, pendingAdmin, open, onToggle }) {
+function AccountMenu({ user, pendingAdmin, open, onToggle, onEnterRoom, onLogout }) {
+  const [mounted, setMounted] = useState(open);
+  const [visible, setVisible] = useState(open);
+
+  if (open && !mounted) {
+    setMounted(true);
+  }
+
+  useEffect(() => {
+    if (open) {
+      const frame = requestAnimationFrame(() => {
+        requestAnimationFrame(() => setVisible(true));
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    setVisible(false);
+    const timeout = window.setTimeout(() => setMounted(false), 280);
+    return () => window.clearTimeout(timeout);
+  }, [open]);
+
   if (!user && !pendingAdmin) return null;
-  const { logout } = useAuth();
-  const navigate = useNavigate();
-  const logoutAndReturnHome = () => {
-    logout();
-    navigate('/', { replace: true });
-  };
   const name = user?.name || user?.adminName || pendingAdmin?.googleUser?.name || user?.email || pendingAdmin?.googleUser?.email;
   const email = user?.email || pendingAdmin?.googleUser?.email;
-  const avatar = user?.avatar || pendingAdmin?.googleUser?.picture;
+  const enterRoom = () => {
+    onToggle();
+    onEnterRoom();
+  };
+  const logoutAndReturnHome = () => {
+    onToggle();
+    onLogout();
+  };
+
   return (
     <div className="relative">
       <button type="button" onClick={onToggle} aria-label="ເມນູບັນຊີ" aria-expanded={open} className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-600 transition-colors hover:text-teal-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><Menu size={18} /></button>
-      {open && (
-        <div className="absolute right-0 top-12 z-50 w-64 rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-4 shadow-lg dark:border-slate-700">
-          <p className="truncate text-[14px] font-semibold text-[var(--text-main)]">{name}</p>
-          {email && email !== name && <p className="mt-1 truncate text-[12px] text-slate-500 dark:text-slate-400">{email}</p>}
-          <button type="button" onClick={logoutAndReturnHome} className="mt-4 w-full rounded-[8px] border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-rose-500/10">ອອກຈາກລະບົບ</button>
+      {mounted && (
+        <div className={`menu-notebook absolute right-0 top-12 z-50 w-64 rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-4 shadow-lg dark:border-slate-700 ${visible ? "is-open" : ""}`}>
+          <p className="menu-choice truncate text-[14px] font-semibold text-[var(--text-main)]" style={{ "--i": 0 }}>{name}</p>
+          {email && email !== name && <p className="menu-choice mt-1 truncate text-[12px] text-slate-500 dark:text-slate-400" style={{ "--i": 1 }}>{email}</p>}
+          <button type="button" onClick={enterRoom} className="menu-choice mt-4 w-full rounded-[8px] bg-teal-500 px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-teal-600" style={{ "--i": 2 }}>{pendingAdmin ? "ຢືນຢັນແອັດມິນ" : "ເຂົ້າຫ້ອງ"}</button>
+          <button type="button" onClick={logoutAndReturnHome} className="menu-choice mt-4 w-full rounded-[8px] border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-rose-500/10" style={{ "--i": 3 }}>ອອກຈາກລະບົບ</button>
         </div>
       )}
     </div>
   );
 }
 
-function SiteHeader({ isDark, onToggleTheme, onOpenAuth, onOpenDemo, user, pendingAdmin, onLogout }) {
+function SiteHeader({ isDark, onToggleTheme, onOpenAuth, onOpenDemo, user, pendingAdmin, onEnterRoom, onLogout }) {
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -312,13 +331,13 @@ function SiteHeader({ isDark, onToggleTheme, onOpenAuth, onOpenDemo, user, pendi
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-900/80">
+    <header className="relative sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-900/80">
       <div className="mx-auto flex h-16 max-w-[1080px] items-center justify-between px-4">
         <BrandMark />
         <DesktopNav activeSection={activeSection} onNavigate={navigateToSection} />
         <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle isDark={isDark} onToggle={onToggleTheme} />
-          <AccountMenu user={user} pendingAdmin={pendingAdmin} open={accountOpen} onToggle={() => setAccountOpen((value) => !value)} />
+          <AccountMenu user={user} pendingAdmin={pendingAdmin} open={accountOpen} onToggle={() => setAccountOpen((value) => !value)} onEnterRoom={onEnterRoom} onLogout={onLogout} />
           {import.meta.env.DEV && import.meta.env.VITE_DEMO_MODE === 'true' && !user && !pendingAdmin && (
             <button
               type="button"
@@ -330,10 +349,10 @@ function SiteHeader({ isDark, onToggleTheme, onOpenAuth, onOpenDemo, user, pendi
             </button>
           )}
           <PrimaryButton onClick={() => onOpenAuth("join")} className={`text-[14px] px-4 py-2 ${user || pendingAdmin ? "hidden" : ""}`}>
-            สมัครเข้าห้อง
+            ສະໝັກເຂົ້າຫ້ອງ
           </PrimaryButton>
           <SecondaryButton onClick={() => onOpenAuth("login")} className={`text-[14px] px-3.5 py-2 ${user || pendingAdmin ? "hidden" : ""}`}>
-            เข้าสู่ระบบ
+            ເຂົ້າສູ່ລະບົບ
           </SecondaryButton>
         </div>
 
@@ -351,10 +370,10 @@ function SiteHeader({ isDark, onToggleTheme, onOpenAuth, onOpenDemo, user, pendi
         </div>
       </div>
 
-      {open && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden dark:border-slate-800 dark:bg-slate-900">
-          <nav className="flex flex-col gap-1" aria-label="ເມນູໜ້າຫຼັກ">
-            {LANDING_NAV_ITEMS.map((item) => (
+      <div className={`notebook-unroll border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 ${open ? "is-open border-t" : ""}`} aria-hidden={!open} {...(!open ? { inert: "" } : {})}>
+        <div className="notebook-unroll-inner">
+          <nav className="flex flex-col gap-1 px-4 py-4" aria-label="ເມນູໜ້າຫຼັກ">
+            {LANDING_NAV_ITEMS.map((item, index) => (
               <a
                 key={item.label}
                 href={item.href}
@@ -363,19 +382,20 @@ function SiteHeader({ isDark, onToggleTheme, onOpenAuth, onOpenDemo, user, pendi
                   setOpen(false);
                 }}
                 aria-current={activeSection === item.href ? "location" : undefined}
-                className={`rounded-[10px] px-3 py-2.5 text-[14px] font-medium transition-colors ${activeSection === item.href ? "bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+                style={{ "--i": index }}
+                className={`menu-choice rounded-[10px] px-3 py-2.5 text-[14px] font-medium ${activeSection === item.href ? "bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"}`}
               >
                 {item.label}
               </a>
             ))}
             <div className={`mt-2 flex flex-col gap-2 ${user || pendingAdmin ? "hidden" : ""}`}>
-              <PrimaryButton onClick={() => { onOpenAuth("join"); setOpen(false); }} className="w-full">สมัครเข้าห้อง</PrimaryButton>
-              <SecondaryButton onClick={() => { onOpenAuth("login"); setOpen(false); }} className="w-full">เข้าสู่ระบบ</SecondaryButton>
+              <span className="menu-choice" style={{ "--i": LANDING_NAV_ITEMS.length }}><PrimaryButton onClick={() => { onOpenAuth("join"); setOpen(false); }} className="w-full">ສະໝັກເຂົ້າຫ້ອງ</PrimaryButton></span>
+              <span className="menu-choice" style={{ "--i": LANDING_NAV_ITEMS.length + 1 }}><SecondaryButton onClick={() => { onOpenAuth("login"); setOpen(false); }} className="w-full">ເຂົ້າສູ່ລະບົບ</SecondaryButton></span>
             </div>
-            {(user || pendingAdmin) && <div className="mt-3 border-t border-slate-200 px-3 pt-3 dark:border-slate-700"><p className="truncate text-[14px] font-semibold text-[var(--text-main)]">{user?.name || user?.adminName || pendingAdmin?.googleUser?.name || user?.email || pendingAdmin?.googleUser?.email}</p>{(user?.email || pendingAdmin?.googleUser?.email) && <p className="mt-1 truncate text-[12px] text-slate-500 dark:text-slate-400">{user?.email || pendingAdmin?.googleUser?.email}</p>}<button type="button" onClick={onLogout} className="mt-4 w-full rounded-[8px] border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">ອອກຈາກລະບົບ</button></div>}
+            {(user || pendingAdmin) && <div className="menu-choice mt-3 border-t border-slate-200 px-3 pt-3 dark:border-slate-700" style={{ "--i": LANDING_NAV_ITEMS.length }}><p className="truncate text-[14px] font-semibold text-[var(--text-main)]">{user?.name || user?.adminName || pendingAdmin?.googleUser?.name || user?.email || pendingAdmin?.googleUser?.email}</p>{(user?.email || pendingAdmin?.googleUser?.email) && <p className="mt-1 truncate text-[12px] text-slate-500 dark:text-slate-400">{user?.email || pendingAdmin?.googleUser?.email}</p>}<PrimaryButton onClick={() => { onEnterRoom(); setOpen(false); }} className="mt-4 w-full">{pendingAdmin ? "ຢືນຢັນແອັດມິນ" : "ເຂົ້າຫ້ອງ"}</PrimaryButton><button type="button" onClick={onLogout} className="mt-2 w-full rounded-[8px] border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">ອອກຈາກລະບົບ</button></div>}
           </nav>
         </div>
-      )}
+      </div>
     </header>
   );
 }
@@ -416,9 +436,9 @@ function HeroActions() {
     <>
     <div className="mb-4 flex flex-col gap-3 sm:flex-row">
       <PrimaryButton onClick={() => setAuthAction("join")} className="w-full sm:w-auto">
-        สมัครเข้าห้อง <ArrowRight size={17} />
+        ສະໝັກເຂົ້າຫ້ອງ <ArrowRight size={17} />
       </PrimaryButton>
-      <SecondaryButton onClick={() => setAuthAction("login")} className="w-full sm:w-auto"><LogIn size={17} /> เข้าสู่ระบบ</SecondaryButton>
+      <SecondaryButton onClick={() => setAuthAction("login")} className="w-full sm:w-auto"><LogIn size={17} /> ເຂົ້າສູ່ລະບົບ</SecondaryButton>
     </div>
     {authAction && <RoleChooserDialog action={authAction} onClose={() => setAuthAction(null)} />}
     </>
@@ -519,8 +539,10 @@ function TrustPills() {
   return (
     <section className="border-y border-slate-200/70 bg-white/50 py-10 dark:border-slate-800/70 dark:bg-slate-900/40">
       <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 px-4 sm:grid-cols-3 md:px-8">
-        {pills.map((p) => (
-          <PillItem key={p.title} {...p} />
+        {pills.map((p, index) => (
+          <Reveal key={p.title} d={index * 0.07}>
+            <PillItem {...p} />
+          </Reveal>
         ))}
       </div>
     </section>
@@ -607,14 +629,14 @@ function PainPointSection() {
 /* ------------------------------------------------------------------ */
 function SectionHeader({ title, subtitle }) {
   return (
-    <div className="mx-auto mb-10 max-w-2xl text-center">
+    <Reveal className="mx-auto mb-10 max-w-2xl text-center">
       <h2 className="mb-2.5 text-[22px] leading-8 font-semibold tracking-tight text-slate-800 md:text-[26px] md:leading-9 dark:text-slate-50">
         {title}
       </h2>
       <p className="text-[15px] leading-6 font-normal text-slate-500 dark:text-slate-400">
         {subtitle}
       </p>
-    </div>
+    </Reveal>
   );
 }
 
@@ -666,8 +688,10 @@ function FeatureGrid() {
   ];
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:gap-6">
-      {features.map((f) => (
-        <FeatureCard key={f.title} {...f} />
+      {features.map((f, index) => (
+        <Reveal key={f.title} d={index * 0.07}>
+          <FeatureCard {...f} />
+        </Reveal>
       ))}
     </div>
   );
@@ -732,7 +756,9 @@ function StepList() {
     <div className="flex flex-col gap-5 md:flex-row md:items-stretch md:gap-3">
       {steps.map((s, i) => (
         <React.Fragment key={s.title}>
-          <StepCard n={i + 1} {...s} />
+          <Reveal className="flex-1" d={i * 0.07}>
+            <StepCard n={i + 1} {...s} />
+          </Reveal>
           {i < steps.length - 1 && <StepConnector />}
         </React.Fragment>
       ))}
@@ -865,8 +891,10 @@ function PreviewGrid({ onSelect }) {
   ];
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:gap-5">
-      {shots.map((s) => (
-        <ScreenshotCard key={s.label} {...s} />
+      {shots.map((s, index) => (
+        <Reveal key={s.label} d={index * 0.07} variant="scale">
+          <ScreenshotCard {...s} />
+        </Reveal>
       ))}
     </div>
   );
@@ -888,11 +916,10 @@ function Lightbox({ shot, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label={`ຕົວຢ່າງໜ້າຈໍ ${shot.label}`}
-      onClick={onClose}
+      onClick={(event) => event.target === event.currentTarget && onClose()}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-sm"
     >
       <div
-        onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-2xl overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800"
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-700">
@@ -962,8 +989,10 @@ function BenefitGrid() {
   ];
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-      {benefits.map((b) => (
-        <BenefitCard key={b.title} {...b} />
+      {benefits.map((b, index) => (
+        <Reveal key={b.title} d={index * 0.07}>
+          <BenefitCard {...b} />
+        </Reveal>
       ))}
     </div>
   );
@@ -1031,13 +1060,14 @@ function FaqAccordion() {
   return (
     <div className="flex flex-col gap-3">
       {faqs.map((f, i) => (
-        <FaqAccordionItem
-          key={f.q}
-          question={f.q}
-          answer={f.a}
-          isOpen={openIndex === i}
-          onToggle={() => setOpenIndex(openIndex === i ? -1 : i)}
-        />
+        <Reveal key={f.q} d={i * 0.05}>
+          <FaqAccordionItem
+            question={f.q}
+            answer={f.a}
+            isOpen={openIndex === i}
+            onToggle={() => setOpenIndex(openIndex === i ? -1 : i)}
+          />
+        </Reveal>
       ))}
     </div>
   );
@@ -1136,6 +1166,77 @@ function ExistingReviewSection() {
   return <section id="reviews" className="scroll-mt-20 bg-white/50 py-16 md:scroll-mt-24 md:py-[72px] dark:bg-slate-900/40"><div className="mx-auto max-w-4xl px-4 md:px-8"><SectionHeader title="ຣີວິວ" subtitle="ແບ່ງປັນຄໍາເຫັນຫຼັງຈາກໃຊ້ງານ" />{!user ? <div className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 text-center text-[14px] text-slate-500 dark:border-slate-700 dark:text-slate-400">ກະລຸນາເຂົ້າລະບົບເພື່ອຂຽນຣີວິວ</div> : review ? <div className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 dark:border-slate-700"><div className="flex items-start gap-3"><ReviewIdentity name={review.name} avatar={review.avatar} /><div className="min-w-0 flex-1"><p className="font-semibold text-[var(--text-main)]">{review.name}</p><p className="mt-1 flex gap-0.5 text-amber-500">{[1,2,3,4,5].map((value) => <Star key={value} size={16} fill={value <= review.rating ? 'currentColor' : 'none'} className={value <= review.rating ? '' : 'text-slate-300 dark:text-slate-600'} />)}</p>{review.message && <p className="mt-3 text-[14px] leading-6 text-slate-600 dark:text-slate-300">{review.message}</p>}</div></div><div className="mt-5 flex justify-end"><button type="button" onClick={enterRoom} className="min-h-10 rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white hover:bg-teal-600">ເຂົ້າຫ້ອງ</button></div></div> : <form onSubmit={submit} className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 dark:border-slate-700"><div className="flex items-center gap-3"><ReviewIdentity name={name} avatar={user.avatar} /><div><p className="font-semibold text-[var(--text-main)]">{name}</p><p className="text-[12px] text-slate-500 dark:text-slate-400">ຂຽນຣີວິວຂອງທ່ານ</p></div></div><div className="mt-5 flex gap-1">{[1,2,3,4,5].map((value) => <button type="button" key={value} onClick={() => setRating(value)} aria-label={`${value} stars`} className={`p-1 ${value <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}`}><Star size={26} fill="currentColor" /></button>)}</div><textarea value={message} onChange={(event) => setMessage(event.target.value)} rows="3" placeholder="ຂຽນຄໍາເຫັນ" className="mt-4 w-full rounded-[10px] border border-slate-200 bg-[var(--surface-2)] p-3 text-[14px] text-[var(--text-main)] outline-none focus:border-teal-500 dark:border-slate-700" /><div className="mt-4 flex justify-end"><button type="submit" disabled={!rating} className="min-h-10 rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">ສົ່ງຣີວິວ</button></div></form>}</div></section>;
 }
 
+function PublicReviewSection() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [reviews, setReviews] = useState([]);
+  const [myReview, setMyReview] = useState(null);
+  const [rating, setRating] = useState(0);
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const { data } = await api.get('/reviews');
+        if (!active) return;
+        setReviews(data);
+        if (user) {
+          const mine = await api.get('/reviews/mine');
+          if (active) setMyReview(mine.data.review);
+        } else {
+          setMyReview(null);
+        }
+      } catch {
+        if (active) setError('ບໍ່ສາມາດໂຫຼດ Review ໄດ້ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ');
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    load();
+    return () => { active = false; };
+  }, [user?.role]);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!rating || !user) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const { data } = await api.post('/reviews', { rating, message });
+      setMyReview(data);
+      setReviews(current => [data, ...current]);
+      setRating(0);
+      setMessage('');
+    } catch (requestError) {
+      const existing = requestError.response?.data?.review;
+      if (existing) setMyReview(existing);
+      setError(requestError.response?.data?.error || 'ບໍ່ສາມາດສົ່ງ Review ໄດ້ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return <section id="reviews" className="scroll-mt-20 bg-white/50 py-16 md:scroll-mt-24 md:py-[72px] dark:bg-slate-900/40">
+    <div className="mx-auto max-w-4xl px-4 md:px-8">
+      <SectionHeader title="Review" subtitle="ຄວາມຄິດເຫັນຈາກຜູ້ໃຊ້ງານຈິງ ທຸກຄົນສາມາດອ່ານໄດ້" />
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          {loading ? <p className="text-[14px] text-slate-500 dark:text-slate-400">ກຳລັງໂຫຼດ Review...</p> : reviews.length === 0 ? <p className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 text-[14px] text-slate-500 dark:border-slate-700 dark:text-slate-400">ຍັງບໍ່ມີ Review ເປັນຄົນທຳອິດທີ່ແບ່ງປັນປະສົບການໃຊ້ງານໄດ້ເລີຍ</p> : <div className="space-y-3">{reviews.map(review => <article key={review.id} className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 dark:border-slate-700"><div className="flex items-start gap-3"><ReviewIdentity name={review.authorName} avatar={review.authorAvatar} /><div className="min-w-0 flex-1"><p className="font-semibold text-[var(--text-main)]">{review.authorName}</p><p className="mt-1 flex gap-0.5 text-amber-500">{[1, 2, 3, 4, 5].map(value => <Star key={value} size={16} fill={value <= review.rating ? 'currentColor' : 'none'} className={value <= review.rating ? '' : 'text-slate-300 dark:text-slate-600'} />)}</p>{review.message && <p className="mt-3 text-[14px] leading-6 text-slate-600 dark:text-slate-300">{review.message}</p>}</div></div></article>)}</div>}
+        </div>
+        <aside className="h-fit rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 dark:border-slate-700">
+          {!user ? <div className="text-center"><p className="text-[14px] text-slate-500 dark:text-slate-400">ເຂົ້າສູ່ລະບົບກ່ອນ ຈຶ່ງຈະຂຽນ Review ໄດ້</p><button type="button" onClick={() => navigate('/login')} className="mt-4 min-h-10 rounded-[10px] border border-teal-200 px-4 text-[13px] font-semibold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300">ເຂົ້າສູ່ລະບົບເພື່ອຂຽນ Review</button></div> : myReview ? <div><p className="font-semibold text-[var(--text-main)]">ສົ່ງ Review ຂອງທ່ານແລ້ວ</p><p className="mt-2 text-[13px] leading-5 text-slate-500 dark:text-slate-400">Review ເຜີຍແຜ່ໃຫ້ທຸກຄົນເຫັນ ແລະ ແກ້ໄຂໄດ້ໂດຍ Super Admin ເທົ່ານັ້ນ</p><button type="button" onClick={() => navigate(user.role === 'admin' ? '/dashboard' : '/scan')} className="mt-4 min-h-10 w-full rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white hover:bg-teal-600">ກັບເຂົ້າສູ່ຫ້ອງ</button></div> : <form onSubmit={submit}><p className="font-semibold text-[var(--text-main)]">ຂຽນ Review</p><p className="mt-1 text-[12px] text-slate-500 dark:text-slate-400">ສົ່ງແລ້ວຈະແກ້ໄຂເອງບໍ່ໄດ້</p><div className="mt-5 flex gap-1">{[1, 2, 3, 4, 5].map(value => <button type="button" key={value} onClick={() => setRating(value)} aria-label={`${value} stars`} className={`p-1 ${value <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}`}><Star size={26} fill="currentColor" /></button>)}</div><textarea value={message} onChange={event => setMessage(event.target.value)} maxLength="1000" rows="3" placeholder="ຂຽນຄວາມຄິດເຫັນ" className="mt-4 w-full rounded-[10px] border border-slate-200 bg-[var(--surface-2)] p-3 text-[14px] text-[var(--text-main)] outline-none focus:border-teal-500 dark:border-slate-700" />{error && <p role="alert" className="mt-3 text-[13px] text-rose-600 dark:text-rose-400">{error}</p>}<div className="mt-4 flex justify-end"><button type="submit" disabled={!rating || submitting} className="min-h-10 rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">{submitting ? 'ກຳລັງສົ່ງ...' : 'ສົ່ງ Review'}</button></div></form>}
+        </aside>
+      </div>
+    </div>
+  </section>;
+}
+
 function ReviewSection() {
   const { user } = useAuth();
   const [rating, setRating] = useState(0);
@@ -1165,9 +1266,9 @@ function ReviewSection() {
   return (
     <section id="reviews" className="scroll-mt-20 bg-white/50 py-16 md:scroll-mt-24 md:py-[72px] dark:bg-slate-900/40">
       <div className="mx-auto max-w-4xl px-4 md:px-8">
-        <SectionHeader title="ຣີວິວ" subtitle="ແບ່ງປັນຄໍາເຫັນຫຼັງຈາກໃຊ້ງານ" />
+        <SectionHeader title="Review" subtitle="ແບ່ງປັນຄໍາເຫັນຫຼັງຈາກໃຊ້ງານ" />
         {!user ? (
-          <div className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 text-center text-[14px] text-slate-500 dark:border-slate-700 dark:text-slate-400">ກະລຸນາເຂົ້າລະບົບເພື່ອຂຽນຣີວິວ</div>
+          <div className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 text-center text-[14px] text-slate-500 dark:border-slate-700 dark:text-slate-400">ກະລຸນາເຂົ້າລະບົບເພື່ອຂຽນ Review</div>
         ) : review ? (
           <div className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 dark:border-slate-700">
             <div className="flex items-start gap-3">
@@ -1178,14 +1279,14 @@ function ReviewSection() {
                 {review.message && <p className="mt-3 text-[14px] leading-6 text-slate-600 dark:text-slate-300">{review.message}</p>}
               </div>
             </div>
-            <div className="mt-5 flex justify-end"><button type="button" onClick={openEditor} className="min-h-10 rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white hover:bg-teal-600">ແກ້ໄຂຣີວິວ</button></div>
+            <div className="mt-5 flex justify-end"><button type="button" onClick={openEditor} className="min-h-10 rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white hover:bg-teal-600">ແກ້ໄຂ Review</button></div>
           </div>
         ) : (
           <form onSubmit={submit} className="rounded-[12px] border border-slate-200 bg-[var(--surface-1)] p-5 dark:border-slate-700">
-            <div className="flex items-center gap-3"><ReviewIdentity name={name} avatar={user.avatar} /><div><p className="font-semibold text-[var(--text-main)]">{name}</p><p className="text-[12px] text-slate-500 dark:text-slate-400">ຂຽນຣີວິວຂອງທ່ານ</p></div></div>
+            <div className="flex items-center gap-3"><ReviewIdentity name={name} avatar={user.avatar} /><div><p className="font-semibold text-[var(--text-main)]">{name}</p><p className="text-[12px] text-slate-500 dark:text-slate-400">ຂຽນ Review ຂອງທ່ານ</p></div></div>
             <div className="mt-5 flex gap-1">{[1, 2, 3, 4, 5].map((value) => <button type="button" key={value} onClick={() => setRating(value)} aria-label={`${value} stars`} className={`p-1 ${value <= rating ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600'}`}><Star size={26} fill="currentColor" /></button>)}</div>
             <textarea value={message} onChange={(event) => setMessage(event.target.value)} rows="3" placeholder="ຂຽນຄໍາເຫັນ" className="mt-4 w-full rounded-[10px] border border-slate-200 bg-[var(--surface-2)] p-3 text-[14px] text-[var(--text-main)] outline-none focus:border-teal-500 dark:border-slate-700" />
-            <div className="mt-4 flex justify-end"><button type="submit" disabled={!rating} className="min-h-10 rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">ສົ່ງຣີວິວ</button></div>
+            <div className="mt-4 flex justify-end"><button type="submit" disabled={!rating} className="min-h-10 rounded-[10px] bg-teal-500 px-4 text-[13px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">ສົ່ງ Review</button></div>
           </form>
         )}
       </div>
@@ -1218,10 +1319,10 @@ function CtaActions() {
     <>
       <div className="flex flex-col justify-center gap-3 sm:flex-row">
         <button onClick={() => setAuthAction("join")} className="inline-flex items-center justify-center gap-2 rounded-[14px] bg-white px-5 py-2.5 text-[16px] font-semibold text-teal-600 shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-600">
-          สมัครเข้าห้อง <ArrowRight size={17} />
+          ສະໝັກເຂົ້າຫ້ອງ <ArrowRight size={17} />
         </button>
         <button onClick={() => setAuthAction("login")} className="inline-flex items-center justify-center gap-2 rounded-[14px] border border-white/40 bg-white/10 px-5 py-2.5 text-[16px] font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-teal-600">
-          <LogIn size={17} /> เข้าสู่ระบบ
+          <LogIn size={17} /> ເຂົ້າສູ່ລະບົບ
         </button>
       </div>
       {authAction && <RoleChooserDialog action={authAction} onClose={() => setAuthAction(null)} />}
@@ -1331,7 +1432,7 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (location.state?.scrollTo !== "reviews") return;
-    const animationFrame = window.requestAnimationFrame(() => smoothScrollToId("reviews", 900));
+    const animationFrame = window.requestAnimationFrame(() => smoothScrollToId("reviews", 1100));
     return () => window.cancelAnimationFrame(animationFrame);
   }, [location.state]);
 
@@ -1350,17 +1451,17 @@ export default function LandingPage() {
   return (
     <div className={isDark ? "dark" : ""}>
       <div className="min-h-screen bg-[var(--bg-app)] font-sans text-slate-800 transition-colors duration-300 dark:bg-[var(--bg-app)] dark:text-slate-100">
-        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onOpenAuth={setAuthMode} onOpenDemo={() => setShowDemoDialog(true)} user={user} pendingAdmin={pendingAdmin} onLogout={handleLogout} />
+        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onOpenAuth={setAuthMode} onOpenDemo={() => setShowDemoDialog(true)} user={user} pendingAdmin={pendingAdmin} onEnterRoom={enterRoom} onLogout={handleLogout} />
         <main>
-          <HeroSection />
-          <TrustPills />
-          <PainPointSection />
-          <FeatureSection />
-          <HowItWorksSection />
-          <PreviewSection />
-          <BenefitSection />
-          <FaqSection />
-          <ReviewSection />
+          <Reveal variant="fade"><HeroSection /></Reveal>
+          <Reveal variant="fade"><TrustPills /></Reveal>
+          <Reveal><PainPointSection /></Reveal>
+          <Reveal><FeatureSection /></Reveal>
+          <Reveal><HowItWorksSection /></Reveal>
+          <Reveal variant="scale"><PreviewSection /></Reveal>
+          <Reveal><BenefitSection /></Reveal>
+          <Reveal><FaqSection /></Reveal>
+          <Reveal><PublicReviewSection /></Reveal>
         </main>
         <SiteFooter />
         {authMode && <RoleChooserDialog action={authMode} onClose={() => setAuthMode(null)} onOpenDemo={() => setShowDemoDialog(true)} />}
